@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Samanga Utilities Monitoring Dashboard</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: #172033;
+      background:
+        linear-gradient(rgba(8, 24, 38, 0.76), rgba(8, 24, 38, 0.76)),
+        url("https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=1800&q=80");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: none;
+      border-radius: 7px;
+      padding: 10px 14px;
+      color: white;
+      background: #0f766e;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #115e59;
+    }
+
+    .secondary {
+      background: #334155;
+    }
+
+    .danger {
+      background: #dc2626;
+    }
+
+    .login-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        linear-gradient(rgba(4, 20, 32, 0.72), rgba(4, 20, 32, 0.72)),
+        url("https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=1800&q=80");
+      background-size: cover;
+      background-position: center;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 410px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 10px;
+      padding: 30px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
+    }
+
+    .login-box h1 {
+      margin: 0;
+      color: #0f766e;
+      text-align: center;
+    }
+
+    .login-box p {
+      text-align: center;
+      color: #64748b;
+    }
+
+    .login-box input,
+    .login-box button {
+      width: 100%;
+      height: 43px;
+      margin-bottom: 12px;
+      box-sizing: border-box;
+    }
+
+    .login-box input {
+      border: 1px solid #0864d5;
+      border-radius: 7px;
+      padding: 0 12px;
+    }
+
+    #loginError {
+      color: #dc2626;
+      font-weight: bold;
+      display: block;
+      text-align: center;
+    }
+
+    #dashboardPage {
+      display: none;
+    }
+
+    header {
+      color: white;
+      padding: 28px 20px 18px;
+      text-align: center;
+      background: transparent;
+    }
+
+    .wrap {
+      max-width: 1280px;
+      margin: auto;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 32px;
+    }
+
+    .lead {
+      margin: 8px 0 16px;
+      color: #d7eef0;
+    }
+
+    .header-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    main {
+      padding: 0 20px 40px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .card,
+    .toolbar,
+    .panel {
+      background: rgba(240, 244, 249, 0.953);
+      border-radius: 8px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+    }
+
+    .card {
+      padding: 16px;
+    }
+
+    .card span {
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .card strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 24px;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr 1fr auto;
+      gap: 10px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px;
+      box-sizing: border-box;
+    }
+
+    .admin-panel {
+      display: none;
+      grid-template-columns: 1.2fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .admin-panel.active {
+      display: grid;
+    }
+
+    .panel {
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      padding: 15px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 13px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      font-size: 14px;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .status {
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .on-track, .delivered {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .delayed, .procurement {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .critical {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .completed, .testing {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .planning, .implementation {
+      background: #e0f2fe;
+      color: #075985;
+    }
+
+    .progress {
+      height: 8px;
+      margin-top: 7px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #e5e7eb;
+    }
+
+    .bar {
+      height: 100%;
+      background: #0f766e;
+    }
+
+    .profit-good {
+      color: #166534;
+      font-weight: bold;
+    }
+
+    .profit-low {
+      color: #b45309;
+      font-weight: bold;
+    }
+
+    .profit-bad {
+      color: #b91c1c;
+      font-weight: bold;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .actions button {
+      padding: 7px 9px;
+      font-size: 12px;
+    }
+
+    dialog {
+      width: min(760px, 95%);
+      border: none;
+      border-radius: 8px;
+      padding: 0;
+    }
+
+    dialog::backdrop {
+      background: rgba(15, 23, 42, 0.62);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      padding: 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+      padding: 18px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: bold;
+      display: grid;
+      gap: 6px;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 0 18px 18px;
+    }
+
+    @media (max-width: 900px) {
+      .toolbar,
+      .admin-panel,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      table, thead, tbody, th, td, tr {
+        display: block;
+      }
+
+      thead {
+        display: none;
+      }
+    }
+    @media (max-width: 900px) {
+      .toolbar,
+      .admin-panel,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      table, thead, tbody, th, td, tr {
+        display: block;
+      }
+
+      thead {
+        display: none;
+      }
+    }
+
+    .charts-panel { padding: 0; }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      padding: 18px;
+    }
+    .chart-box {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .chart-box h3 {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      color: #0f766e;
+      text-align: center;
+    }
+    @media (max-width: 900px) {
+     .charts-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  </style>
+</head>
+
+<body>
+  <section id="loginPage" class="login-page">
+    <div class="login-box">
+      <h1>SAMANGA UTILITIES</h1>
+      <p>PROJECT SYSTEM</p>
+
+      <input type="text" id="loginUsername" placeholder="Username" />
+      <input type="password" id="loginPassword" placeholder="Password" />
+
+      <button type="button" id="loginBtn">Login</button>
+      <small id="loginError"></small>
+    </div>
+  </section>
+
+  <div id="dashboardPage">
+    <header>
+      <div class="wrap">
+        <h1>SAMANGA UTILITIES PROJECTS</h1>
+        <p class="lead">ICT AND ENERGY INNOVATION</p>
+
+        <div class="header-actions">
+          <button type="button" id="newProjectBtn" style="display:none;">Add Project</button>
+          <button type="button" class="secondary" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="cards">
+        <div class="card"><span>Total Projects</span><strong id="totalProjects">0</strong></div>
+        <div class="card"><span>Total Contracts</span><strong id="totalContracts">0</strong></div>
+        <div class="card"><span>Average Progress</span><strong id="averageProgress">0%</strong></div>
+        <div class="card"><span>Delayed / Critical</span><strong id="riskProjects">0</strong></div>
+        <div class="card"><span>Total Budget</span><strong id="totalBudget">UGX 0</strong></div>
+        <div class="card"><span>Total Spent</span><strong id="totalSpent">UGX 0</strong></div>
+      </section>
+
+      <section class="toolbar">
+        <input id="searchInput" type="search" placeholder="Search project, contract, manager..." />
+
+        <select id="departmentFilter">
+          <option value="All">All Departments</option>
+          <option value="ICT">ICT</option>
+          <option value="Energy">Energy</option>
+          <option value="Works">Works</option>
+          <option value="Operations">Operations</option>
+        </select>
+
+        <select id="contractFilter">
+          <option value="All">All Contracts</option>
+          <option value="UCC">UCC</option>
+          <option value="UEGCL">UEGCL</option>
+          <option value="UETCL">UETCL</option>
+          <option value="Solar Plants">Solar Plants</option>
+          <option value="Traffic Lights">Traffic Lights</option>
+        </select>
+
+        <select id="statusFilter">
+          <option value="All">All Statuses</option>
+          <option value="On Track">On Track</option>
+          <option value="Delayed">Delayed</option>
+          <option value="Critical">Critical</option>
+          <option value="Completed">Completed</option>
+          <option value="loss expected">loss expected</option>
+        </select>
+
+        <button type="button" class="secondary" id="resetBtn">Reset</button>
+      </section>
+
+      <section class="panel charts-panel">
+  <div class="panel-head">
+    <h2>Department Performance</h2>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-box">
+      <h3>Total Profit UGX by Department</h3>
+      <canvas id="profitBarChart"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Avg Gross Profit % by Department</h3>
+      <canvas id="profitDonutChart"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+
+      <section class="panel admin-panel" id="adminPanel">
+        <div>
+          <strong>Admin Excel Upload</strong><br>
+          <small>Columns: Project Name, Department, Contract, Location, Manager, Status, Progress, Budget, Amount Spent, Project Delivery, Due Date, Notes.</small>
+        </div>
+
+        <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" />
+        <button type="button" class="danger" id="clearDbBtn">Clear Database</button>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Project Register</h2>
+          <small id="dbStatus">Database loading...</small>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Department</th>
+              <th>Contract</th>
+              <th>Status</th>
+              <th>Progress</th>
+              <th>Contract value</th>
+              <th>Budget</th>
+              <th>Amount Spent</th>
+              <th>Estimated budget</th>
+              <th>Gross Profit</th>
+              <th>Delivery</th>
+              <th>Due Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody id="projectTable"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="projectDialog">
+    <form id="projectForm">
+      <div class="modal-head">
+        <h2 id="formTitle">Add Project</h2>
+        <button type="button" class="secondary" id="closeDialogBtn">Close</button>
+      </div>
+
+      <div class="form-grid">
+        <input type="hidden" id="projectId" />
+
+        <label>Project Name
+          <input id="nameInput" required />
+        </label>
+
+        <label>Department
+          <select id="departmentInput">
+            <option>ICT</option>
+            <option>Energy</option>
+            <option>Works</option>
+            <option>Operations</option>
+          </select>
+        </label>
+
+        <label>Contract
+          <select id="contractInput">
+            <option>none</option>
+            <option>UCC</option>
+            <option>UEGCL</option>
+            <option>UETCL</option>
+            <option>Solar Plants</option>
+            <option>Traffic Lights</option>
+          </select>
+        </label>
+
+        <label>Status
+          <select id="statusInput">
+            <option>On Process</option>
+            <option>Delayed</option>
+            <option>Critical</option>
+            <option>Completed</option>
+            <option>about</option>
+          </select>
+        </label>
+
+        <label>Location
+          <input id="locationInput" required />
+        </label>
+
+        <label>Project Manager
+          <input id="managerInput" required />
+        </label>
+
+        <label>Progress %
+          <input id="progressInput" type="number" min="0" max="100" required />
+        </label>
+
+        <label>Budget UGX
+          <input id="budgetInput" type="number" min="0" required />
+        </label>
+
+        <label>Amount Spent UGX
+          <input id="spentInput" type="number" min="0" required />
+        </label>
+
+         <label>Contract value UGX
+          <input id="contractInput" type="number" min="0" required />
+        </label>
+
+         <label>Estimated budget UGX
+          <input id="EstimatedInput" type="number" min="0" required />
+        </label>
+
+        <label>Project Delivery
+          <select id="deliveryInput">
+            <option>Planning</option>
+            <option>Procurement</option>
+            <option>Implementation</option>
+            <option>Testing</option>
+            <option>Delivered</option>
+          </select>
+        </label>
+
+        <label>Due Date
+          <input id="dueInput" type="date" required />
+        </label>
+
+        <label class="full">Notes
+          <textarea id="notesInput" rows="3"></textarea>
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary" id="cancelBtn">Cancel</button>
+        <button type="submit">Save Project</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const LOGIN_USERS = [
+      { username: "admin", password: "Admin@123", role: "Admin" },
+      { username: "manager", password: "Manager@456", role: "Manager" },
+      { username: "viewer", password: "Viewer@789", role: "Viewer" }
+    ];
+
+    const DB_NAME = "samangaUtilitiesDashboardV2";
+    const STORE_NAME = "projects";
+
+    let db;
+    let projects = [];
+    let isAdmin = false;
+
+    const starterProjects = [
+      {
+        name: "Municipal Fiber Connectivity Rollout",
+        department: "ICT",
+        contract: "UCC",
+        location: "Municipal offices",
+        manager: "Amina Kato",
+        status: "On Track",
+        progress: 74,
+        budget: 520000000,
+        spent: 318000000,
+        delivery: "Implementation",
+        due: "2026-08-15",
+        notes: "Fiber backbone installation is progressing well."
+      },
+      {
+        name: "Hydropower Interface Upgrade",
+        department: "Energy",
+        contract: "UEGCL",
+        location: "Generation control station",
+        manager: "Daniel Okello",
+        status: "On Track",
+        progress: 68,
+        budget: 980000000,
+        spent: 610000000,
+        delivery: "Testing",
+        due: "2026-10-20",
+        notes: "Control panels delivered."
+      },
+      {
+        name: "Transmission Line Protection Works",
+        department: "Energy",
+        contract: "UETCL",
+        location: "North feeder corridor",
+        manager: "Sarah Namutebi",
+        status: "Critical",
+        progress: 39,
+        budget: 1450000000,
+        spent: 990000000,
+        delivery: "Procurement",
+        due: "2026-11-10",
+        notes: "Wayleave approval is pending."
+      }
+    ];
+
+    function loginUser() {
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+      const error = document.getElementById("loginError");
+
+      const user = LOGIN_USERS.find(account =>
+        account.username === username && account.password === password
+      );
+
+      if (!user) {
+        error.textContent = "Wrong username or password.";
+        return;
+      }
+
+      sessionStorage.setItem("samangaUser", JSON.stringify(user));
+      applyUserAccess(user);
+    }
+
+    function applyUserAccess(user) {
+      isAdmin = user.role === "Admin";
+
+      document.getElementById("loginPage").style.display = "none";
+      document.getElementById("dashboardPage").style.display = "block";
+
+      document.getElementById("adminPanel").classList.toggle("active", isAdmin);
+      document.getElementById("newProjectBtn").style.display = isAdmin ? "inline-block" : "none";
+
+      renderProjects();
+    }
+
+    function logoutUser() {
+      sessionStorage.removeItem("samangaUser");
+      location.reload();
+    }
+
+    function openDatabase() {
+      const request = indexedDB.open(DB_NAME, 1);
+
+      request.onupgradeneeded = function(event) {
+        db = event.target.result;
+        db.createObjectStore(STORE_NAME, { keyPath: "id", autoIncrement: true });
+      };
+
+      request.onsuccess = function(event) {
+        db = event.target.result;
+        document.getElementById("dbStatus").textContent = "Database connected";
+        loadProjects();
+      };
+
+      request.onerror = function() {
+        document.getElementById("dbStatus").textContent = "Database failed";
+      };
+    }
+
+    function store(mode) {
+      return db.transaction(STORE_NAME, mode).objectStore(STORE_NAME);
+    }
+
+    function loadProjects() {
+      const request = store("readonly").getAll();
+
+      request.onsuccess = function() {
+        projects = request.result;
+
+        if (projects.length === 0) {
+          seedDatabase();
+        } else {
+          renderProjects();
+        }
+      };
+    }
+
+    function seedDatabase() {
+      const transaction = db.transaction(STORE_NAME, "readwrite");
+      const objectStore = transaction.objectStore(STORE_NAME);
+
+      starterProjects.forEach(project => objectStore.add(project));
+
+      transaction.oncomplete = loadProjects;
+    }
+
+    function saveProject(project) {
+      if (!isAdmin) {
+        alert("Admin access required.");
+        return;
+      }
+
+      const objectStore = store("readwrite");
+
+      if (project.id) {
+        objectStore.put(project);
+      } else {
+        delete project.id;
+        objectStore.add(project);
+      }
+
+      setTimeout(loadProjects, 200);
+    }
+
+    function deleteProject(id) {
+      if (!isAdmin) {
+        alert("Admin access required.");
+        return;
+      }
+
+      if (!confirm("Delete this project?")) return;
+
+      store("readwrite").delete(id);
+      setTimeout(loadProjects, 200);
+    }
+
+    function clearDatabase() {
+      if (!isAdmin) {
+        alert("Admin access required.");
+        return;
+      }
+
+      if (!confirm("Clear all projects?")) return;
+
+      const request = store("readwrite").clear();
+
+      request.onsuccess = function() {
+        loadProjects();
+      };
+    }
+
+    function renderProjects() {
+      if (!db) return;
+
+      const search = document.getElementById("searchInput").value.toLowerCase();
+      const department = document.getElementById("departmentFilter").value;
+      const contract = document.getElementById("contractFilter").value;
+      const status = document.getElementById("statusFilter").value;
+
+      const filtered = projects.filter(project => {
+        const text = `
+          ${project.name}
+          ${project.department}
+          ${project.contract}
+          ${project.location}
+          ${project.manager}
+          ${project.status}
+          ${project.delivery}
+        `.toLowerCase();
+
+        return text.includes(search)
+          && (department === "All" || project.department === department)
+          && (contract === "All" || project.contract === contract)
+          && (status === "All" || project.status === status);
+      });
+
+      document.getElementById("projectTable").innerHTML = filtered.map(project => {
+        const profit = calculateGrossProfit(project);
+
+        return `
+          <tr>
+            <td>
+              <strong>${project.name}</strong><br>
+              <small>${project.location}<br>Manager: ${project.manager}</small>
+            </td>
+            <td>${project.department}</td>
+            <td>${project.contract}</td>
+            <td><span class="status ${className(project.status)}">${project.status}</span></td>
+            <td>
+              ${project.progress}%
+              <div class="progress">
+                <div class="bar" style="width:${project.progress}%"></div>
+              </div>
+            </td>
+            <td>${money(project.budget)}</td>
+            <td>${money(project.spent)}</td>
+            <td><span class="${profitClass(profit)}">${profit}%</span></td>
+            <td><span class="status ${className(project.delivery)}">${project.delivery}</span></td>
+            <td>${project.due}</td>
+            <td>
+              ${
+                isAdmin
+                ? `<div class="actions">
+                    <button onclick="editProject(${project.id})">Edit</button>
+                    <button class="danger" onclick="deleteProject(${project.id})">Delete</button>
+                   </div>`
+                : `<small>View only</small>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      updateSummary(filtered);
+    }
+
+    function updateSummary(data) {
+      const totalBudget = data.reduce((sum, p) => sum + Number(p.budget || 0), 0);
+      const totalSpent = data.reduce((sum, p) => sum + Number(p.spent || 0), 0);
+      const avgProgress = data.length
+        ? Math.round(data.reduce((sum, p) => sum + Number(p.progress || 0), 0) / data.length)
+        : 0;
+      const risk = data.filter(p => p.status === "Delayed" || p.status === "Critical").length;
+      const contracts = new Set(data.map(p => p.contract)).size;
+
+      document.getElementById("totalProjects").textContent = data.length;
+      document.getElementById("totalContracts").textContent = contracts;
+      document.getElementById("averageProgress").textContent = avgProgress + "%";
+      document.getElementById("riskProjects").textContent = risk;
+      document.getElementById("totalBudget").textContent = money(totalBudget);
+      document.getElementById("totalSpent").textContent = money(totalSpent);
+    }
+
+    function openForm(project = null) {
+      if (!isAdmin) {
+        alert("Admin access required.");
+        return;
+      }
+
+      document.getElementById("projectForm").reset();
+      document.getElementById("formTitle").textContent = project ? "Edit Project" : "Add Project";
+
+      document.getElementById("projectId").value = project?.id || "";
+      document.getElementById("nameInput").value = project?.name || "";
+      document.getElementById("departmentInput").value = project?.department || "ICT";
+      document.getElementById("contractInput").value = project?.contract || "UCC";
+      document.getElementById("statusInput").value = project?.status || "On Track";
+      document.getElementById("locationInput").value = project?.location || "";
+      document.getElementById("managerInput").value = project?.manager || "";
+      document.getElementById("progressInput").value = project?.progress || 0;
+      document.getElementById("budgetInput").value = project?.budget || 0;
+      document.getElementById("spentInput").value = project?.spent || 0;
+      document.getElementById("deliveryInput").value = project?.delivery || "Planning";
+      document.getElementById("dueInput").value = project?.due || "";
+      document.getElementById("notesInput").value = project?.notes || "";
+
+      document.getElementById("projectDialog").showModal();
+    }
+
+    function editProject(id) {
+      const project = projects.find(item => item.id === id);
+      openForm(project);
+    }
+
+    function projectFromForm() {
+      return {
+        id: Number(document.getElementById("projectId").value) || undefined,
+        name: document.getElementById("nameInput").value,
+        department: document.getElementById("departmentInput").value,
+        contract: document.getElementById("contractInput").value,
+        status: document.getElementById("statusInput").value,
+        location: document.getElementById("locationInput").value,
+        manager: document.getElementById("managerInput").value,
+        progress: Number(document.getElementById("progressInput").value),
+        budget: Number(document.getElementById("budgetInput").value),
+        spent: Number(document.getElementById("spentInput").value),
+        delivery: document.getElementById("deliveryInput").value,
+        due: document.getElementById("dueInput").value,
+        notes: document.getElementById("notesInput").value
+      };
+    }
+
+    function calculateGrossProfit(project) {
+      const budget = Number(project.budget || 0);
+      const spent = Number(project.spent || 0);
+
+      if (budget <= 0) return 0;
+
+      return Math.round(((budget - spent) / budget) * 100);
+    }
+
+    function profitClass(value) {
+      if (value >= 35) return "profit-good";
+      if (value >= 15) return "profit-low";
+      return "profit-bad";
+    }
+
+    function money(value) {
+      return "UGX " + Number(value || 0).toLocaleString();
+    }
+
+    function className(value) {
+      return String(value || "").toLowerCase().replaceAll(" ", "-");
+    }
+    
+
+    function importExcel(file) {
+      if (!isAdmin) {
+        alert("Admin access required.");
+        return;
+      }
+
+      const reader = new FileReader();
+
+      reader.onload = function(event) {
+        const data = new Uint8Array(event.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet);
+
+        rows.forEach(row => {
+          const project = {
+            name: row["Project Name"] || row["Project"] || "",
+            department: row["Department"] || "ICT",
+            contract: row["Contract"] || "UCC",
+            location: row["Location"] || "",
+            manager: row["Manager"] || "",
+            status: row["Status"] || "On Track",
+            progress: Number(row["Progress"] || 0),
+            budget: Number(String(row["Budget"] || 0).replace(/[^0-9]/g, "")),
+            spent: Number(String(row["Amount Spent"] || row["Spent"] || 0).replace(/[^0-9]/g, "")),
+            delivery: row["Project Delivery"] || row["Delivery"] || "Planning",
+            due: row["Due Date"] || "",
+            notes: row["Notes"] || ""
+          };
+
+          if (project.name) {
+            saveProject(project);
+          }
+        });
+
+        alert(rows.length + " project(s) uploaded.");
+      };
+
+      reader.readAsArrayBuffer(file);
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", loginUser);
+
+    document.getElementById("loginPassword").addEventListener("keydown", function(event) {
+      if (event.key === "Enter") loginUser();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", logoutUser);
+
+    document.getElementById("newProjectBtn").addEventListener("click", function() {
+      openForm();
+    });
+
+    document.getElementById("projectForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+      saveProject(projectFromForm());
+      document.getElementById("projectDialog").close();
+    });
+
+    document.getElementById("closeDialogBtn").addEventListener("click", function() {
+      document.getElementById("projectDialog").close();
+    });
+
+    document.getElementById("cancelBtn").addEventListener("click", function() {
+      document.getElementById("projectDialog").close();
+    });
+
+    document.getElementById("clearDbBtn").addEventListener("click", clearDatabase);
+
+    document.getElementById("excelFileInput").addEventListener("change", function(event) {
+      const file = event.target.files[0];
+      if (file) importExcel(file);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", function() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("departmentFilter").value = "All";
+      document.getElementById("contractFilter").value = "All";
+      document.getElementById("statusFilter").value = "All";
+      renderProjects();
+    });
+
+    ["searchInput", "departmentFilter", "contractFilter", "statusFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderProjects);
+      document.getElementById(id).addEventListener("change", renderProjects);
+    });
+
+    openDatabase();
+
+    window.addEventListener("load", function() {
+      const savedUser = sessionStorage.getItem("samangaUser");
+
+      if (savedUser) {
+        applyUserAccess(JSON.parse(savedUser));
+      }
+    });
+  </script>
+</body>
+</html>

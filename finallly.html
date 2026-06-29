@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Samanga Utilities Monitoring Dashboard</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: #172033;
+      background:
+        linear-gradient(rgba(8, 24, 38, 0.82), rgba(8, 24, 38, 0.82)),
+        url("https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=1800&q=80");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: none;
+      border-radius: 7px;
+      padding: 10px 14px;
+      color: white;
+      background: #0f766e;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #115e59;
+    }
+
+    .secondary {
+      background: #334155;
+    }
+
+    .danger {
+      background: #dc2626;
+    }
+
+    .login-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        linear-gradient(rgba(4, 20, 32, 0.72), rgba(4, 20, 32, 0.72)),
+        url("https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=1800&q=80");
+      background-size: cover;
+      background-position: center;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 410px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 10px;
+      padding: 30px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
+    }
+
+    .login-box h1 {
+      margin: 0;
+      color: #0f766e;
+      text-align: center;
+    }
+
+    .login-box p {
+      text-align: center;
+      color: #64748b;
+    }
+
+    .login-box input,
+    .login-box button {
+      width: 100%;
+      height: 43px;
+      margin-bottom: 12px;
+      box-sizing: border-box;
+    }
+
+    .login-box input {
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 0 12px;
+    }
+
+    #loginError {
+      color: #dc2626;
+      font-weight: bold;
+      display: block;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    #dashboardPage {
+      display: none;
+    }
+
+    header {
+      color: white;
+      padding: 28px 20px 18px;
+      text-align: center;
+      background: transparent;
+    }
+
+    .wrap {
+      max-width: 1280px;
+      margin: auto;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 32px;
+    }
+
+    .lead {
+      margin: 8px 0 16px;
+      color: #d7eef0;
+    }
+
+    .header-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    main {
+      padding: 0 20px 40px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .card,
+    .toolbar,
+    .panel {
+      background: rgba(240, 244, 249, 0.96);
+      border-radius: 8px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+    }
+
+    .card {
+      padding: 16px;
+    }
+
+    .card span {
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .card strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 22px;
+      word-break: break-all;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr auto;
+      gap: 10px;
+      padding: 14px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px;
+      box-sizing: border-box;
+    }
+
+    .admin-panel {
+      display: none;
+      grid-template-columns: 1.2fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .admin-panel.active {
+      display: grid;
+    }
+
+    .panel {
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 13px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .status {
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .within-budget {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .out-of-budget {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .deviation-good {
+      color: #166534;
+      font-weight: bold;
+    }
+
+    .deviation-neutral {
+      color: #52525b;
+      font-weight: bold;
+    }
+
+    .deviation-bad {
+      color: #b91c1c;
+      font-weight: bold;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .actions button {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    dialog {
+      width: min(760px, 95%);
+      border: none;
+      border-radius: 8px;
+      padding: 0;
+    }
+
+    dialog::backdrop {
+      background: rgba(15, 23, 42, 0.62);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      padding: 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+      padding: 18px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: bold;
+      display: grid;
+      gap: 6px;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 0 18px 18px;
+    }
+
+    .charts-panel { padding: 0; }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      padding: 18px;
+    }
+    .chart-box {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .chart-box h3 {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      color: #0f766e;
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .toolbar, .admin-panel, .form-grid, .charts-grid {
+        grid-template-columns: 1fr;
+      }
+      table, thead, tbody, th, td, tr {
+        display: block;
+      }
+      thead {
+        display: none;
+      }
+      td {
+        border-bottom: 1px dashed #cbd5e1;
+        padding-left: 50%;
+        position: relative;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <section id="loginPage" class="login-page">
+    <div class="login-box">
+      <h1>SAMANGA UTILITIES</h1>
+      <p>PROJECT SYSTEM</p>
+
+      <input type="text" id="loginUsername" placeholder="Username" />
+      <input type="password" id="loginPassword" placeholder="Password" />
+
+      <small id="loginError"></small>
+      <button type="button" id="loginBtn">Login</button>
+    </div>
+  </section>
+
+  <div id="dashboardPage">
+    <header>
+      <div class="wrap">
+        <h1>SAMANGA UTILITIES PROJECTS</h1>
+        <p class="lead">PROJECT EXECUTION MONITORING PLATFORM</p>
+
+        <div class="header-actions">
+          <button type="button" id="newProjectBtn" style="display:none;">Add Project Record</button>
+          <button type="button" class="secondary" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="cards">
+        <div class="card"><span>Total Projects</span><strong id="totalProjects">0</strong></div>
+        <div class="card"><span>Total Companies</span><strong id="totalCompanies">0</strong></div>
+        <div class="card"><span>Combined Budget</span><strong id="totalBudget">UGX 0</strong></div>
+        <div class="card"><span>Combined Expense</span><strong id="totalSpent">UGX 0</strong></div>
+        <div class="card"><span>Net Budget Deviation</span><strong id="averageDeviation">0%</strong></div>
+      </section>
+
+      <section class="toolbar">
+        <input id="searchInput" type="search" placeholder="Search by Project Name or Company..." />
+
+        <select id="companyFilter">
+          <option value="All">All Execution Entities</option>
+          <option value="Samanga">Samanga</option>
+          <option value="Kilimanjaro">Kilimanjaro</option>
+          <option value="Machame">Machame</option>
+          <option value="Wilken">Wilken</option>
+          <option value="SDS">SDS</option>
+        </select>
+
+        <select id="statusFilter">
+          <option value="All">All Evaluation Statuses</option>
+          <option value="Within budget">Within budget</option>
+          <option value="Out of budget">Out of budget</option>
+        </select>
+
+        <button type="button" class="secondary" id="resetBtn">Reset Filters</button>
+      </section>
+
+      <section class="panel charts-panel">
+        <div class="panel-head">
+          <h2>Budget Execution Analytics</h2>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-box">
+            <h3>Budget vs Expense Analysis (UGX)</h3>
+            <canvas id="financialBarChart"></canvas>
+          </div>
+          <div class="chart-box">
+            <h3>Individual Deviation Contribution (%)</h3>
+            <canvas id="deviationDonutChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel admin-panel" id="adminPanel">
+        <div>
+          <strong>Administrative Excel Matrix Upload</strong><br>
+          <small>Required headers: Project Name, Company, Budget, Expense(UGX)</small>
+        </div>
+        <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" />
+        <button type="button" class="danger" id="clearDbBtn">Clear Data Stores</button>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Project Financial Ledger Matrix</h2>
+          <small id="dbStatus">Database initializing...</small>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Project Name</th>
+                <th>Execution Company</th>
+                <th>Budget (UGX)</th>
+                <th>Expense (UGX)</th>
+                <th>% Deviation</th>
+                <th>Evaluation Status</th>
+                <th>Actions Matrix</th>
+              </tr>
+            </thead>
+            <tbody id="projectTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="projectDialog">
+    <form id="projectForm">
+      <div class="modal-head">
+        <h2 id="formTitle">Modify Project Parameters</h2>
+        <button type="button" class="secondary" id="closeDialogBtn">Close</button>
+      </div>
+
+      <div class="form-grid">
+        <input type="hidden" id="projectId" />
+
+        <label class="full">Project Description Name
+          <input id="nameInput" required />
+        </label>
+
+        <label>Assigned Partner Company
+          <select id="companyInput">
+            <option value="Samanga">Samanga</option>
+            <option value="Kilimanjaro">Kilimanjaro</option>
+            <option value="Machame">Machame</option>
+            <option value="Wilken">Wilken</option>
+            <option value="SDS">SDS</option>
+          </select>
+        </label>
+
+        <label>Allocated Budget Value (UGX)
+          <input id="budgetInput" type="number" min="0" required />
+        </label>
+
+        <label class="full">Actual Final Expense Cost (UGX)
+          <input id="spentInput" type="number" min="0" required />
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary" id="cancelBtn">Cancel Process</button>
+        <button type="submit">Commit Metrics</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const LOGIN_USERS = [
+      { username: "admin", password: "Admin@123", role: "Admin" },
+      { username: "manager", password: "Manager@456", role: "Manager" },
+      { username: "viewer", password: "Viewer@789", role: "Viewer" }
+    ];
+
+    const DB_NAME = "samangaUtilitiesBudgetV3";
+    const STORE_NAME = "budget_lines";
+
+    let db;
+    let projects = [];
+    let isAdmin = false;
+    let barChartInstance = null;
+    let donutChartInstance = null;
+
+    // Aligned Seed Data exactly mirroring your GEN sheet architecture
+    const starterBudgetMatrix = [
+      { name: "China Forestry International", company: "Samanga", budget: 4000000, spent: 4000000 },
+      { name: "Railways spares", company: "Samanga", budget: 4000000, spent: 2500000 },
+      { name: "NITA", company: "Kilimanjaro", budget: 4000000, spent: 4163750 },
+      { name: "Camera Installation", company: "Machame", budget: 4000000, spent: 300000 },
+      { name: "Total Energies", company: "Wilken", budget: 4000000, spent: 280000 },
+      { name: "UNEB-Backup System", company: "Samanga", budget: 141793720, spent: 0 },
+      { name: "URA surveillance", company: "SDS", budget: 4000000, spent: 2145918 }
+    ];
+
+    function loginUser() {
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+      const error = document.getElementById("loginError");
+
+      const user = LOGIN_USERS.find(account =>
+        account.username === username && account.password === password
+      );
+
+      if (!user) {
+        error.textContent = "Invalid administrative user parameters.";
+        return;
+      }
+
+      sessionStorage.setItem("samangaUser", JSON.stringify(user));
+      applyUserAccess(user);
+    }
+
+    function applyUserAccess(user) {
+      isAdmin = user.role === "Admin";
+
+      document.getElementById("loginPage").style.display = "none";
+      document.getElementById("dashboardPage").style.display = "block";
+
+      document.getElementById("adminPanel").classList.toggle("active", isAdmin);
+      document.getElementById("newProjectBtn").style.display = isAdmin ? "inline-block" : "none";
+
+      renderProjects();
+    }
+
+    function logoutUser() {
+      sessionStorage.removeItem("samangaUser");
+      location.reload();
+    }
+
+    function openDatabase() {
+      const request = indexedDB.open(DB_NAME, 1);
+
+      request.onupgradeneeded = function(event) {
+        db = event.target.result;
+        db.createObjectStore(STORE_NAME, { keyPath: "id", autoIncrement: true });
+      };
+
+      request.onsuccess = function(event) {
+        db = event.target.result;
+        document.getElementById("dbStatus").textContent = "Core Ledger Synchronized";
+        loadProjects();
+      };
+
+      request.onerror = function() {
+        document.getElementById("dbStatus").textContent = "Critical Local Storage Interruption";
+      };
+    }
+
+    function store(mode) {
+      return db.transaction(STORE_NAME, mode).objectStore(STORE_NAME);
+    }
+
+    function loadProjects() {
+      const request = store("readonly").getAll();
+
+      request.onsuccess = function() {
+        projects = request.result;
+        if (projects.length === 0) {
+          seedDatabase();
+        } else {
+          renderProjects();
+        }
+      };
+    }
+
+    function seedDatabase() {
+      const transaction = db.transaction(STORE_NAME, "readwrite");
+      const objectStore = transaction.objectStore(STORE_NAME);
+      starterBudgetMatrix.forEach(item => objectStore.add(item));
+      transaction.oncomplete = loadProjects;
+    }
+
+    function saveProject(project) {
+      if (!isAdmin) return;
+      const objectStore = store("readwrite");
+
+      if (project.id) {
+        objectStore.put(project);
+      } else {
+        delete project.id;
+        objectStore.add(project);
+      }
+      setTimeout(loadProjects, 200);
+    }
+
+    function deleteProject(id) {
+      if (!isAdmin) return;
+      if (!confirm("Confirm immediate extraction of row index?")) return;
+
+      store("readwrite").delete(id);
+      setTimeout(loadProjects, 200);
+    }
+
+    function clearDatabase() {
+      if (!isAdmin) return;
+      if (!confirm("Purge absolute database schema data parameters?")) return;
+
+      const request = store("readwrite").clear();
+      request.onsuccess = function() {
+        loadProjects();
+      };
+    }
+
+    function renderProjects() {
+      if (!db) return;
+
+      const search = document.getElementById("searchInput").value.toLowerCase();
+      const company = document.getElementById("companyFilter").value;
+      const statusFilter = document.getElementById("statusFilter").value;
+
+      const filtered = projects.filter(p => {
+        const text = `${p.name} ${p.company}`.toLowerCase();
+        const deviation = p.budget > 0 ? ((p.spent - p.budget) / p.budget) * 100 : 0;
+        const evaluationStatus = deviation > 0 ? "Out of budget" : "Within budget";
+
+        return text.includes(search)
+          && (company === "All" || p.company === company)
+          && (statusFilter === "All" || evaluationStatus === statusFilter);
+      });
+
+      document.getElementById("projectTable").innerHTML = filtered.map(p => {
+        const devPercent = p.budget > 0 ? ((p.spent - p.budget) / p.budget) * 100 : 0;
+        const evaluationStatus = devPercent > 0 ? "Out of budget" : "Within budget";
+        const statusCss = devPercent > 0 ? "out-of-budget" : "within-budget";
+        const devCss = devPercent > 0 ? "deviation-bad" : (devPercent < 0 ? "deviation-good" : "deviation-neutral");
+
+        return `
+          <tr>
+            <td><strong>#${p.id}</strong></td>
+            <td>${p.name}</td>
+            <td><strong>${p.company}</strong></td>
+            <td>${money(p.budget)}</td>
+            <td>${money(p.spent)}</td>
+            <td><span class="${devCss}">${devPercent.toFixed(2)}%</span></td>
+            <td><span class="status ${statusCss}">${evaluationStatus}</span></td>
+            <td>
+              ${isAdmin 
+                ? `<div class="actions">
+                    <button type="button" onclick="editProject(${p.id})">Edit</button>
+                    <button type="button" class="danger" onclick="deleteProject(${p.id})">Del</button>
+                   </div>`
+                : `<small>Read-only Node</small>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      updateSummaryMetrics(filtered);
+      buildMetricsCharts(filtered);
+    }
+
+    function updateSummaryMetrics(data) {
+      const totalBudget = data.reduce((sum, p) => sum + Number(p.budget || 0), 0);
+      const totalSpent = data.reduce((sum, p) => sum + Number(p.spent || 0), 0);
+      const uniqueCompanies = new Set(data.map(p => p.company)).size;
+
+      const variancePercent = totalBudget > 0 ? ((totalSpent - totalBudget) / totalBudget) * 100 : 0;
+
+      document.getElementById("totalProjects").textContent = data.length;
+      document.getElementById("totalCompanies").textContent = uniqueCompanies;
+      document.getElementById("totalBudget").textContent = money(totalBudget);
+      document.getElementById("totalSpent").textContent = money(totalSpent);
+      
+      const deviationCard = document.getElementById("averageDeviation");
+      deviationCard.textContent = variancePercent.toFixed(2) + "%";
+      deviationCard.className = variancePercent > 0 ? "deviation-bad" : "deviation-good";
+    }
+
+    function buildMetricsCharts(data) {
+      const labels = data.map(p => p.name);
+      const budgets = data.map(p => p.budget);
+      const expenses = data.map(p => p.spent);
+      const deviations = data.map(p => p.budget > 0 ? (((p.spent - p.budget) / p.budget) * 100).toFixed(2) : 0);
+
+      if (barChartInstance) barChartInstance.destroy();
+      if (donutChartInstance) donutChartInstance.destroy();
+
+      const ctxBar = document.getElementById("financialBarChart").getContext("2d");
+      barChartInstance = new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            { label: 'Budget Plan (UGX)', data: budgets, backgroundColor: '#0f766e' },
+            { label: 'Actual Spent (UGX)', data: expenses, backgroundColor: '#92400e' }
+          ]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+      });
+
+      const ctxDonut = document.getElementById("deviationDonutChart").getContext("2d");
+      donutChartInstance = new Chart(ctxDonut, {
+        type: 'doughnut',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Deviation %',
+            data: deviations,
+            backgroundColor: ['#14b8a6', '#f43f5e', '#eab308', '#3b82f6', '#a855f7', '#6366f1', '#10b981']
+          }]
+        },
+        options: { responsive: true }
+      });
+    }
+
+    function openForm(project = null) {
+      if (!isAdmin) return;
+
+      document.getElementById("projectForm").reset();
+      document.getElementById("formTitle").textContent = project ? "Edit Project Metrics" : "Initiate Budget Line Entry";
+
+      document.getElementById("projectId").value = project?.id || "";
+      document.getElementById("nameInput").value = project?.name || "";
+      document.getElementById("companyInput").value = project?.company || "Samanga";
+      document.getElementById("budgetInput").value = project?.budget || 0;
+      document.getElementById("spentInput").value = project?.spent || 0;
+
+      document.getElementById("projectDialog").showModal();
+    }
+
+    function editProject(id) {
+      const project = projects.find(item => item.id === id);
+      if (project) openForm(project);
+    }
+
+    function projectFromForm() {
+      return {
+        id: Number(document.getElementById("projectId").value) || undefined,
+        name: document.getElementById("nameInput").value,
+        company: document.getElementById("companyInput").value,
+        budget: Number(document.getElementById("budgetInput").value),
+        spent: Number(document.getElementById("spentInput").value)
+      };
+    }
+
+    function money(value) {
+      return "UGX " + Number(value || 0).toLocaleString();
+    }
+
+    function importExcel(file) {
+      if (!isAdmin) return;
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const data = new Uint8Array(event.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet);
+
+        rows.forEach(row => {
+          const targetName = row["Project Name"] || row["Project"] || "";
+          if (!targetName || targetName.toLowerCase().includes("total") || targetName.toLowerCase().includes("key")) return;
+
+          const project = {
+            name: targetName,
+            company: row["Company"] || "Samanga",
+            budget: Number(String(row["Budget"] || 0).replace(/[^0-9.-]/g, "")),
+            spent: Number(String(row["Expense(UGX)"] || row["Expense"] || row["Amount Spent"] || 0).replace(/[^0-9.-]/g, ""))
+          };
+
+          saveProject(project);
+        });
+
+        alert("Processed " + rows.length + " source array entries.");
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // Event Wireframe mapping bindings
+    document.getElementById("loginBtn").addEventListener("click", loginUser);
+    document.getElementById("loginPassword").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") loginUser();
+    });
+    document.getElementById("logoutBtn").addEventListener("click", logoutUser);
+    document.getElementById("newProjectBtn").addEventListener("click", () => openForm());
+    document.getElementById("clearDbBtn").addEventListener("click", clearDatabase);
+    document.getElementById("excelFileInput").addEventListener("change", function(e) {
+      const file = e.target.files[0];
+      if (file) importExcel(file);
+    });
+
+    document.getElementById("projectForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      saveProject(projectFromForm());
+      document.getElementById("projectDialog").close();
+    });
+
+    document.getElementById("closeDialogBtn").addEventListener("click", () => document.getElementById("projectDialog").close());
+    document.getElementById("cancelBtn").addEventListener("click", () => document.getElementById("projectDialog").close());
+
+    document.getElementById("resetBtn").addEventListener("click", function() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("companyFilter").value = "All";
+      document.getElementById("statusFilter").value = "All";
+      renderProjects();
+    });
+
+    ["searchInput", "companyFilter", "statusFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderProjects);
+      document.getElementById(id).addEventListener("change", renderProjects);
+    });
+
+    // Run Engine instance initialization
+    openDatabase();
+
+    window.addEventListener("load", function() {
+      const savedUser = sessionStorage.getItem("samangaUser");
+      if (savedUser) applyUserAccess(JSON.parse(savedUser));
+    });
+  </script>
+</body>
+</html>
