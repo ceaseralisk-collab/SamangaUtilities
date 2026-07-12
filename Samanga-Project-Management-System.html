@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Samanga | Capital Projects Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ================= DESIGN TOKENS ================= */
+:root{
+  --navy-950:#060f1c;
+  --navy-900:#0a1729;
+  --navy-800:#0f2038;
+  --navy-700:#152b47;
+  --navy-600:#1d3a5c;
+  --navy-500:#2a4f78;
+  --line:#1c3350;
+  --amber-500:#e8a33d;
+  --amber-400:#f4bc63;
+  --amber-glow:rgba(232,163,61,0.35);
+  --teal-400:#3fc9a3;
+  --teal-500:#2ba883;
+  --red-400:#e2585a;
+  --red-500:#c94446;
+  --slate-300:#9fb3c8;
+  --slate-400:#7690ab;
+  --white:#eef3f8;
+  --font-display:'Space Grotesk', sans-serif;
+  --font-body:'Inter', sans-serif;
+  --font-mono:'IBM Plex Mono', monospace;
+  --radius:14px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{
+  font-family:var(--font-body);
+  background:var(--navy-950);
+  color:var(--white);
+  overflow-x:hidden;
+}
+::selection{background:var(--amber-500); color:var(--navy-950);}
+a{color:inherit; text-decoration:none;}
+button{font-family:inherit; cursor:pointer;}
+::-webkit-scrollbar{width:10px; height:10px;}
+::-webkit-scrollbar-track{background:var(--navy-900);}
+::-webkit-scrollbar-thumb{background:var(--navy-600); border-radius:8px;}
+::-webkit-scrollbar-thumb:hover{background:var(--navy-500);}
+
+/* ================= UTILITY: BLUEPRINT GRID ================= */
+.blueprint-grid{
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(159,179,200,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(159,179,200,0.06) 1px, transparent 1px);
+  background-size:38px 38px;
+  pointer-events:none;
+}
+
+/* ================= LOGIN SCREEN ================= */
+#login-screen{
+  position:fixed; inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  z-index:500;
+  background:#060f1c;
+}
+.login-bg{
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(100deg, rgba(6,15,28,0.97) 18%, rgba(6,15,28,0.82) 40%, rgba(10,23,41,0.55) 62%, rgba(10,23,41,0.35) 100%),
+    url('https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?fm=jpg&q=80&w=2400&auto=format&fit=crop');
+  background-size:cover;
+  background-position:center;
+  filter:saturate(0.9);
+}
+.login-bg::after{
+  content:'';
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(159,179,200,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(159,179,200,0.05) 1px, transparent 1px);
+  background-size:44px 44px;
+}
+.login-wrap{
+  position:relative; z-index:2;
+  width:100%;
+  max-width:1440px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 6vw;
+}
+.login-brand{
+  max-width:520px;
+  animation:riseIn .9s cubic-bezier(.2,.8,.2,1) both;
+}
+.login-brand .eyebrow{
+  font-family:var(--font-mono);
+  font-size:12px;
+  letter-spacing:3px;
+  color:var(--amber-400);
+  text-transform:uppercase;
+  display:flex; align-items:center; gap:10px;
+  margin-bottom:22px;
+}
+.login-brand .eyebrow::before{
+  content:'';
+  width:26px; height:1px;
+  background:var(--amber-400);
+}
+.login-brand h1{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:clamp(38px,5vw,64px);
+  line-height:1.05;
+  letter-spacing:-1px;
+  margin-bottom:20px;
+}
+.login-brand h1 span{color:var(--amber-500);}
+.login-brand p{
+  color:var(--slate-300);
+  font-size:16px;
+  line-height:1.7;
+  max-width:440px;
+  margin-bottom:34px;
+}
+.brand-stats{
+  display:flex; gap:36px;
+}
+.brand-stats div b{
+  font-family:var(--font-mono);
+  font-size:26px;
+  display:block;
+  color:var(--white);
+}
+.brand-stats div span{
+  font-size:12px;
+  color:var(--slate-400);
+  letter-spacing:.5px;
+}
+.login-card{
+  position:relative;
+  width:400px;
+  background:rgba(10,23,41,0.72);
+  border:1px solid rgba(159,179,200,0.16);
+  border-radius:var(--radius);
+  padding:38px 34px 30px;
+  backdrop-filter:blur(18px);
+  box-shadow:0 30px 70px rgba(0,0,0,0.45);
+  animation:riseIn .9s .12s cubic-bezier(.2,.8,.2,1) both;
+}
+.login-card .logo-mark{
+  width:46px; height:46px;
+  border-radius:10px;
+  background:linear-gradient(140deg, var(--amber-400), var(--amber-500) 60%, #b97324);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-weight:700; font-size:19px;
+  color:var(--navy-950);
+  margin-bottom:20px;
+  box-shadow:0 0 0 6px rgba(232,163,61,0.08);
+}
+.login-card h2{
+  font-family:var(--font-display);
+  font-size:22px;
+  margin-bottom:6px;
+}
+.login-card .sub{
+  color:var(--slate-400);
+  font-size:13.5px;
+  margin-bottom:26px;
+}
+.field{margin-bottom:16px;}
+.field label{
+  display:block;
+  font-size:11.5px;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  color:var(--slate-400);
+  margin-bottom:7px;
+  font-family:var(--font-mono);
+}
+.field input{
+  width:100%;
+  background:var(--navy-800);
+  border:1px solid var(--line);
+  color:var(--white);
+  padding:12px 14px;
+  border-radius:9px;
+  font-size:14.5px;
+  font-family:var(--font-body);
+  transition:border-color .15s, box-shadow .15s;
+}
+.field input:focus{
+  outline:none;
+  border-color:var(--amber-500);
+  box-shadow:0 0 0 3px var(--amber-glow);
+}
+.login-row{
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:12.5px; color:var(--slate-400);
+  margin-bottom:22px;
+}
+.login-row label{display:flex; align-items:center; gap:7px; cursor:pointer;}
+.btn-primary{
+  width:100%;
+  background:linear-gradient(135deg, var(--amber-400), var(--amber-500));
+  color:var(--navy-950);
+  border:none;
+  padding:13px;
+  border-radius:9px;
+  font-weight:700;
+  font-size:14.5px;
+  letter-spacing:.3px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  transition:transform .15s, box-shadow .15s;
+}
+.btn-primary:hover{transform:translateY(-1px); box-shadow:0 10px 24px rgba(232,163,61,0.28);}
+.btn-primary:active{transform:translateY(0);}
+.login-error{
+  background:rgba(226,88,90,0.12);
+  border:1px solid rgba(226,88,90,0.4);
+  color:#ff9d9e;
+  font-size:12.5px;
+  padding:10px 12px;
+  border-radius:8px;
+  margin-bottom:16px;
+  display:none;
+}
+.login-error.show{display:block; animation:shake .4s;}
+.demo-hint{
+  margin-top:20px;
+  padding-top:16px;
+  border-top:1px dashed var(--line);
+  font-size:11.5px;
+  color:var(--slate-400);
+  font-family:var(--font-mono);
+  line-height:1.8;
+}
+.demo-hint b{color:var(--slate-300);}
+@keyframes riseIn{from{opacity:0; transform:translateY(18px);} to{opacity:1; transform:translateY(0);}}
+@keyframes shake{
+  0%,100%{transform:translateX(0);}
+  20%{transform:translateX(-6px);}
+  40%{transform:translateX(6px);}
+  60%{transform:translateX(-4px);}
+  80%{transform:translateX(4px);}
+}
+@media (max-width:980px){
+  .login-wrap{flex-direction:column; justify-content:center; gap:50px; padding:0 6vw;}
+  .login-brand{text-align:center; max-width:100%;}
+  .login-brand .eyebrow{justify-content:center;}
+  .brand-stats{justify-content:center;}
+  .login-card{width:100%; max-width:400px;}
+}
+
+/* ================= APP SHELL ================= */
+#app{display:none; height:100vh; overflow:hidden;}
+#app.show{display:flex;}
+.sidebar{
+  width:230px; flex-shrink:0;
+  background:var(--navy-900);
+  border-right:1px solid var(--line);
+  display:flex; flex-direction:column;
+  padding:22px 16px;
+  transition:width .2s;
+}
+.sidebar.collapsed{width:76px;}
+.sidebar.collapsed .side-label, .sidebar.collapsed .brand-text, .sidebar.collapsed .side-foot-text{display:none;}
+.side-brand{display:flex; align-items:center; gap:11px; padding:0 6px; margin-bottom:30px;}
+.side-brand .mark{
+  width:36px; height:36px; border-radius:9px; flex-shrink:0;
+  background:linear-gradient(140deg, var(--amber-400), var(--amber-500) 60%, #b97324);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-weight:700; font-size:14px; color:var(--navy-950);
+}
+.brand-text b{font-family:var(--font-display); font-size:15.5px; display:block; letter-spacing:.3px;}
+.brand-text span{font-size:10px; color:var(--slate-400); font-family:var(--font-mono); letter-spacing:1px;}
+.side-nav{flex:1; display:flex; flex-direction:column; gap:3px;}
+.nav-item{
+  display:flex; align-items:center; gap:12px;
+  padding:11px 12px; border-radius:9px;
+  color:var(--slate-300); font-size:13.5px; font-weight:500;
+  transition:background .15s, color .15s;
+  white-space:nowrap; overflow:hidden;
+}
+.nav-item svg{width:18px; height:18px; flex-shrink:0;}
+.nav-item:hover{background:var(--navy-800); color:var(--white);}
+.nav-item.active{background:var(--navy-700); color:var(--amber-400);}
+.nav-item.active svg{color:var(--amber-400);}
+.side-foot{border-top:1px solid var(--line); padding-top:14px; margin-top:10px;}
+.collapse-btn{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  padding:9px; border-radius:8px; color:var(--slate-400); font-size:12px;
+  background:transparent; border:1px solid var(--line); width:100%; margin-bottom:10px;
+}
+.collapse-btn:hover{color:var(--white); border-color:var(--navy-500);}
+
+.main-col{flex:1; display:flex; flex-direction:column; min-width:0; height:100vh;}
+.topbar{
+  height:66px; flex-shrink:0;
+  border-bottom:1px solid var(--line);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 26px; background:var(--navy-950);
+}
+.page-title{font-family:var(--font-display); font-size:19px; font-weight:600;}
+.page-sub{font-size:12px; color:var(--slate-400); margin-top:1px;}
+.topbar-right{display:flex; align-items:center; gap:16px;}
+.search-box{
+  display:flex; align-items:center; gap:8px;
+  background:var(--navy-800); border:1px solid var(--line);
+  border-radius:9px; padding:8px 12px; width:250px;
+}
+.search-box input{background:none; border:none; color:var(--white); font-size:13px; width:100%;}
+.search-box input:focus{outline:none;}
+.search-box svg{width:15px; height:15px; color:var(--slate-400); flex-shrink:0;}
+.icon-btn{
+  width:38px; height:38px; border-radius:9px;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--navy-800); border:1px solid var(--line); color:var(--slate-300);
+  position:relative;
+}
+.icon-btn svg{width:17px; height:17px;}
+.icon-btn:hover{color:var(--white); border-color:var(--navy-500);}
+.icon-btn .dot{
+  position:absolute; top:8px; right:8px; width:7px; height:7px; border-radius:50%;
+  background:var(--amber-500); border:2px solid var(--navy-950);
+}
+.user-chip{display:flex; align-items:center; gap:10px; padding-left:14px; border-left:1px solid var(--line); cursor:pointer;}
+.user-avatar{
+  width:36px; height:36px; border-radius:9px;
+  background:linear-gradient(140deg,#3fc9a3,#2ba883);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-weight:700; font-size:13px; color:var(--navy-950);
+}
+.user-meta b{font-size:13px; display:block;}
+.user-meta span{font-size:11px; color:var(--slate-400);}
+
+.content{flex:1; overflow-y:auto; padding:26px; position:relative;}
+.view{display:none; animation:fadeUp .35s ease both;}
+.view.active{display:block;}
+@keyframes fadeUp{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+
+/* KPI cards */
+.kpi-row{display:grid; grid-template-columns:repeat(5,1fr); gap:16px; margin-bottom:22px;}
+.kpi-card{
+  background:var(--navy-900); border:1px solid var(--line); border-radius:var(--radius);
+  padding:18px; position:relative; overflow:hidden;
+}
+.kpi-card::before{
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background:var(--kpi-accent, var(--amber-500));
+}
+.kpi-top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px;}
+.kpi-icon{
+  width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+  background:color-mix(in srgb, var(--kpi-accent, var(--amber-500)) 16%, transparent);
+  color:var(--kpi-accent, var(--amber-500));
+}
+.kpi-icon svg{width:17px; height:17px;}
+.kpi-trend{font-size:11px; font-family:var(--font-mono); padding:3px 7px; border-radius:6px;}
+.kpi-trend.up{background:rgba(63,201,163,0.14); color:var(--teal-400);}
+.kpi-trend.down{background:rgba(226,88,90,0.14); color:var(--red-400);}
+.kpi-value{font-family:var(--font-mono); font-size:23px; font-weight:600; margin-bottom:4px; letter-spacing:-.5px;}
+.kpi-label{font-size:12px; color:var(--slate-400);}
+
+/* Panels */
+.panel{background:var(--navy-900); border:1px solid var(--line); border-radius:var(--radius); padding:20px;}
+.panel-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;}
+.panel-head h3{font-family:var(--font-display); font-size:15px; font-weight:600;}
+.panel-head .panel-sub{font-size:11.5px; color:var(--slate-400); margin-top:2px;}
+.chip-tabs{display:flex; gap:6px; background:var(--navy-800); padding:3px; border-radius:8px;}
+.chip-tab{padding:6px 11px; border-radius:6px; font-size:11.5px; color:var(--slate-400); background:none; border:none;}
+.chip-tab.active{background:var(--navy-700); color:var(--white);}
+
+.grid-2col{display:grid; grid-template-columns:1.4fr 1fr; gap:16px; margin-bottom:16px;}
+.grid-3col{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+
+/* Contract validity widget */
+.validity-col h4{
+  font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--slate-400);
+  font-family:var(--font-mono); margin-bottom:10px; display:flex; align-items:center; gap:7px;
+}
+.validity-col h4 .sw{width:8px; height:8px; border-radius:50%; flex-shrink:0;}
+.validity-item{
+  padding:9px 10px; border-radius:8px; background:var(--navy-800); margin-bottom:7px; border:1px solid var(--line);
+}
+.validity-item .vn{font-size:12.5px; font-weight:600; margin-bottom:2px;}
+.validity-item .vd{font-size:10.5px; color:var(--slate-400); font-family:var(--font-mono);}
+.validity-empty{font-size:11.5px; color:var(--slate-400); padding:10px 0; font-style:italic;}
+
+/* Recent list */
+.recent-row{
+  display:grid; grid-template-columns:2.2fr 1fr 1fr 1fr 0.8fr; gap:10px; align-items:center;
+  padding:11px 6px; border-bottom:1px solid var(--line); font-size:12.5px;
+}
+.recent-row.head{color:var(--slate-400); font-family:var(--font-mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.6px;}
+.recent-row:last-child{border-bottom:none;}
+.rn-name{font-weight:600;}
+.rn-name span{display:block; font-weight:400; color:var(--slate-400); font-size:11px; margin-top:1px;}
+.mono{font-family:var(--font-mono);}
+.badge{display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:99px; font-size:10.5px; font-weight:600;}
+.badge.on-track{background:rgba(63,201,163,0.14); color:var(--teal-400);}
+.badge.over{background:rgba(226,88,90,0.14); color:var(--red-400);}
+.badge.tbd{background:rgba(159,179,200,0.14); color:var(--slate-300);}
+.badge .bdot{width:6px; height:6px; border-radius:50%; background:currentColor;}
+
+/* Toolbar (Projects view) */
+.toolbar{display:flex; gap:10px; align-items:center; margin-bottom:20px; flex-wrap:wrap;}
+.toolbar .search-box{width:280px;}
+select.filter-select{
+  background:var(--navy-800); border:1px solid var(--line); color:var(--white);
+  padding:9px 12px; border-radius:9px; font-size:12.5px; font-family:inherit;
+}
+.view-toggle{display:flex; background:var(--navy-800); border-radius:9px; padding:3px; border:1px solid var(--line);}
+.view-toggle button{padding:8px 10px; border:none; background:none; color:var(--slate-400); border-radius:7px; display:flex;}
+.view-toggle button.active{background:var(--navy-700); color:var(--white);}
+.view-toggle svg{width:15px; height:15px;}
+.btn-accent{
+  background:linear-gradient(135deg, var(--amber-400), var(--amber-500)); color:var(--navy-950);
+  border:none; padding:10px 16px; border-radius:9px; font-weight:700; font-size:12.5px;
+  display:flex; align-items:center; gap:7px; margin-left:auto;
+}
+.btn-accent:hover{box-shadow:0 8px 20px rgba(232,163,61,0.25);}
+.btn-ghost{
+  background:var(--navy-800); border:1px solid var(--line); color:var(--slate-300);
+  padding:10px 15px; border-radius:9px; font-size:12.5px; font-weight:600;
+}
+.btn-ghost:hover{color:var(--white); border-color:var(--navy-500);}
+.btn-danger{background:rgba(226,88,90,0.14); border:1px solid rgba(226,88,90,0.4); color:#ff9d9e; padding:9px 14px; border-radius:8px; font-size:12px; font-weight:600;}
+
+/* Project cards grid */
+#projects-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:16px;}
+.project-card{
+  background:var(--navy-900); border:1px solid var(--line); border-radius:var(--radius);
+  padding:18px; display:flex; flex-direction:column; gap:12px; transition:border-color .15s, transform .15s;
+}
+.project-card:hover{border-color:var(--navy-500); transform:translateY(-2px);}
+.pc-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+.pc-cat{font-size:9.5px; text-transform:uppercase; letter-spacing:.8px; color:var(--amber-400); font-family:var(--font-mono); margin-bottom:5px;}
+.pc-name{font-family:var(--font-display); font-size:15.5px; font-weight:600; line-height:1.25;}
+.pc-client{font-size:11px; color:var(--slate-400); margin-top:2px;}
+.pc-desc{font-size:12px; color:var(--slate-300); line-height:1.55; max-height:56px; overflow:hidden;}
+.pc-gauge-wrap{display:flex; align-items:center; gap:14px;}
+.pc-figs{flex:1; display:flex; flex-direction:column; gap:6px;}
+.pc-fig-row{display:flex; justify-content:space-between; font-size:11px;}
+.pc-fig-row .l{color:var(--slate-400);}
+.pc-fig-row .v{font-family:var(--font-mono); font-weight:600;}
+.pc-foot{display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid var(--line);}
+.pc-pm{display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--slate-300);}
+.pc-pm .av{width:22px; height:22px; border-radius:6px; background:var(--navy-700); display:flex; align-items:center; justify-content:center; font-size:9.5px; font-weight:700; color:var(--amber-400);}
+.pc-actions{display:flex; gap:6px;}
+.pc-actions button{width:26px; height:26px; border-radius:6px; background:var(--navy-800); border:1px solid var(--line); color:var(--slate-400); display:flex; align-items:center; justify-content:center;}
+.pc-actions button:hover{color:var(--white); border-color:var(--navy-500);}
+.pc-actions svg{width:13px; height:13px;}
+
+/* Gauge (SVG ring) */
+.gauge{position:relative; width:58px; height:58px; flex-shrink:0;}
+.gauge svg{transform:rotate(-90deg);}
+.gauge .gval{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:11px; font-weight:700;}
+
+/* List rows (projects list view) */
+#projects-list{display:flex; flex-direction:column; gap:8px;}
+.list-row{
+  display:grid; grid-template-columns:2fr 1fr 1fr 1fr 1fr 0.7fr; gap:12px; align-items:center;
+  background:var(--navy-900); border:1px solid var(--line); border-radius:10px; padding:13px 16px; font-size:12.5px;
+}
+.list-row.head{background:none; border:none; color:var(--slate-400); font-family:var(--font-mono); font-size:10px; text-transform:uppercase; padding:0 16px;}
+
+/* Table (contracts view) */
+table.data-table{width:100%; border-collapse:collapse; font-size:12.5px;}
+table.data-table th{
+  text-align:left; padding:10px 12px; color:var(--slate-400); font-family:var(--font-mono); font-size:10px;
+  text-transform:uppercase; letter-spacing:.6px; border-bottom:1px solid var(--line); cursor:pointer; user-select:none;
+}
+table.data-table th:hover{color:var(--white);}
+table.data-table td{padding:12px; border-bottom:1px solid var(--line);}
+table.data-table tr:last-child td{border-bottom:none;}
+table.data-table tr:hover td{background:var(--navy-800);}
+
+/* Team cards */
+.team-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:16px;}
+.team-card{background:var(--navy-900); border:1px solid var(--line); border-radius:var(--radius); padding:20px; text-align:center;}
+.team-card .av-big{
+  width:56px; height:56px; border-radius:14px; margin:0 auto 12px;
+  background:linear-gradient(140deg, var(--navy-600), var(--navy-700));
+  display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:700; font-size:18px; color:var(--amber-400);
+  border:1px solid var(--line);
+}
+.team-card b{display:block; font-size:14px; margin-bottom:3px;}
+.team-card .role{font-size:11px; color:var(--slate-400); margin-bottom:14px;}
+.team-stat-row{display:flex; justify-content:space-around; border-top:1px solid var(--line); padding-top:12px;}
+.team-stat-row div b{font-family:var(--font-mono); font-size:16px; display:block; color:var(--white);}
+.team-stat-row div span{font-size:9.5px; color:var(--slate-400); text-transform:uppercase; letter-spacing:.5px;}
+
+/* Modal */
+.modal-overlay{
+  position:fixed; inset:0; background:rgba(6,15,28,0.72); backdrop-filter:blur(3px);
+  display:none; align-items:center; justify-content:center; z-index:600; padding:20px;
+}
+.modal-overlay.show{display:flex;}
+.modal{
+  background:var(--navy-900); border:1px solid var(--line); border-radius:var(--radius);
+  width:100%; max-width:560px; max-height:88vh; overflow-y:auto; padding:26px;
+  animation:riseIn .25s ease both;
+}
+.modal h3{font-family:var(--font-display); font-size:17px; margin-bottom:18px;}
+.form-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+.form-grid .full{grid-column:1/-1;}
+.form-field label{font-size:11px; text-transform:uppercase; letter-spacing:.6px; color:var(--slate-400); font-family:var(--font-mono); display:block; margin-bottom:6px;}
+.form-field input, .form-field select, .form-field textarea{
+  width:100%; background:var(--navy-800); border:1px solid var(--line); color:var(--white);
+  padding:10px 12px; border-radius:8px; font-size:13px; font-family:inherit;
+}
+.form-field textarea{resize:vertical; min-height:64px;}
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus{outline:none; border-color:var(--amber-500);}
+.modal-actions{display:flex; justify-content:flex-end; gap:10px; margin-top:22px; padding-top:18px; border-top:1px solid var(--line);}
+
+/* Toast */
+#toast-wrap{position:fixed; bottom:22px; right:22px; z-index:700; display:flex; flex-direction:column; gap:10px;}
+.toast{
+  background:var(--navy-800); border:1px solid var(--line); border-left:3px solid var(--teal-400);
+  padding:12px 16px; border-radius:9px; font-size:12.5px; box-shadow:0 10px 30px rgba(0,0,0,0.35);
+  animation:riseIn .25s ease both; min-width:240px;
+}
+.toast.error{border-left-color:var(--red-400);}
+
+.empty-state{text-align:center; padding:60px 20px; color:var(--slate-400);}
+.empty-state svg{width:44px; height:44px; margin-bottom:14px; opacity:.5;}
+.empty-state p{font-size:13px;}
+
+@media (max-width:1200px){
+  .kpi-row{grid-template-columns:repeat(3,1fr);}
+  .grid-2col{grid-template-columns:1fr;}
+}
+@media (max-width:760px){
+  .sidebar{position:fixed; left:0; top:0; bottom:0; z-index:400; transform:translateX(-100%); transition:transform .2s;}
+  .sidebar.mobile-open{transform:translateX(0);}
+  .kpi-row{grid-template-columns:repeat(2,1fr);}
+  .recent-row{grid-template-columns:1.6fr 1fr 1fr;}
+  .recent-row span.hide-sm{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN SCREEN ============ -->
+<div id="login-screen">
+  <div class="login-bg"></div>
+  <div class="login-wrap">
+    <div class="login-brand">
+      <div class="eyebrow">Capital Projects &middot; Consolidated Control</div>
+      <h1>Every contract.<br>Every shilling.<br><span>One grid.</span></h1>
+      <p>Samanga's project management system tracks contract value, budget, and actual spend across every live procurement &mdash; from solar installations to power grid upgrades &mdash; in a single control room.</p>
+      <div class="brand-stats" id="brand-stats">
+        <div><b>&mdash;</b><span>Active projects</span></div>
+        <div><b>&mdash;</b><span>Contract value tracked</span></div>
+        <div><b>&mdash;</b><span>Expiring this month</span></div>
+      </div>
+    </div>
+    <div class="login-card">
+      <div class="logo-mark">SM</div>
+      <h2>Sign in to Samanga</h2>
+      <div class="sub">Weekly consolidated project report &amp; control dashboard</div>
+      <div class="login-error" id="login-error">Incorrect username or password. Try the demo credentials below.</div>
+      <form id="login-form" autocomplete="off">
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="e.g. admin" value="admin">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" value="samanga2026">
+        </div>
+        <div class="login-row">
+          <label><input type="checkbox" id="remember" checked> Keep me signed in</label>
+          <a href="#" style="color:var(--amber-400)">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn-primary">Sign in &nbsp;&rarr;</button>
+      </form>
+      <div class="demo-hint"><b>Demo access</b><br>user: admin &nbsp;/&nbsp; pass: samanga2026</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-brand">
+      <div class="mark">SM</div>
+      <div class="brand-text"><b>Samanga</b><span>PROJECTS GRID</span></div>
+    </div>
+    <nav class="side-nav">
+      <a href="#" class="nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span class="side-label">Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-view="projects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+        <span class="side-label">Projects</span>
+      </a>
+      <a href="#" class="nav-item" data-view="contracts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h8l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M9 12h6M9 16h6M9 8h3"/></svg>
+        <span class="side-label">Contracts</span>
+      </a>
+      <a href="#" class="nav-item" data-view="team">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="8" r="2.6"/><path d="M15.5 14.2c2.6.5 4.5 2.8 4.5 5.8"/></svg>
+        <span class="side-label">Team</span>
+      </a>
+      <a href="#" class="nav-item" data-view="reports">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M12 19V4M20 19v-7"/></svg>
+        <span class="side-label">Reports</span>
+      </a>
+    </nav>
+    <div class="side-foot">
+      <button class="collapse-btn" id="collapse-btn">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l-7 7 7 7M21 5l-7 7 7 7"/></svg>
+        <span class="side-foot-text">Collapse</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <div>
+        <div class="page-title" id="page-title">Dashboard</div>
+        <div class="page-sub" id="page-sub">Weekly consolidated project overview</div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="global-search" placeholder="Search projects, PMs, clients...">
+        </div>
+        <button class="icon-btn" title="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+          <span class="dot" id="notif-dot"></span>
+        </button>
+        <div class="user-chip" id="user-chip">
+          <div class="user-avatar">AD</div>
+          <div class="user-meta"><b>Admin User</b><span>Samanga HQ</span></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ===== DASHBOARD VIEW ===== -->
+      <section class="view active" id="view-dashboard">
+        <div class="kpi-row" id="kpi-row"></div>
+        <div class="grid-2col">
+          <div class="panel">
+            <div class="panel-head">
+              <div><h3>Budget vs. actual spend</h3><div class="panel-sub">Top projects by contract value (UGX)</div></div>
+            </div>
+            <canvas id="chart-budget" height="230"></canvas>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div><h3>Portfolio position</h3><div class="panel-sub">Spend allocation by category</div></div>
+            </div>
+            <canvas id="chart-category" height="230"></canvas>
+          </div>
+        </div>
+        <div class="grid-2col" style="grid-template-columns:1fr;">
+          <div class="panel">
+            <div class="panel-head">
+              <div><h3>Contract validity tracker</h3><div class="panel-sub">Expiry windows relative to this reporting period</div></div>
+            </div>
+            <div class="grid-3col">
+              <div class="validity-col">
+                <h4><span class="sw" style="background:var(--slate-400)"></span>Last month</h4>
+                <div id="validity-last"></div>
+              </div>
+              <div class="validity-col">
+                <h4><span class="sw" style="background:var(--amber-500)"></span>This month</h4>
+                <div id="validity-this"></div>
+              </div>
+              <div class="validity-col">
+                <h4><span class="sw" style="background:var(--teal-400)"></span>Next month</h4>
+                <div id="validity-next"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>Recent projects</h3><div class="panel-sub">Most recently updated in the portfolio</div></div>
+            <a href="#" class="btn-ghost" data-goto="projects">View all</a>
+          </div>
+          <div id="recent-projects"></div>
+        </div>
+      </section>
+
+      <!-- ===== PROJECTS VIEW ===== -->
+      <section class="view" id="view-projects">
+        <div class="toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="project-search" placeholder="Search projects...">
+          </div>
+          <select class="filter-select" id="filter-category"><option value="">All categories</option></select>
+          <select class="filter-select" id="filter-pm"><option value="">All project managers</option></select>
+          <select class="filter-select" id="filter-status">
+            <option value="">All statuses</option>
+            <option value="on-track">On track</option>
+            <option value="over">Over budget</option>
+            <option value="tbd">TBD</option>
+          </select>
+          <div class="view-toggle">
+            <button id="toggle-grid" class="active" title="Grid view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></button>
+            <button id="toggle-list" title="List view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+          </div>
+          <button class="btn-accent" id="btn-new-project">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            New project
+          </button>
+        </div>
+        <div id="projects-grid"></div>
+        <div id="projects-list" style="display:none;"></div>
+        <div class="empty-state" id="projects-empty" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <p>No projects match your filters. Try clearing search or filters.</p>
+        </div>
+      </section>
+
+      <!-- ===== CONTRACTS VIEW ===== -->
+      <section class="view" id="view-contracts">
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>All contracts</h3><div class="panel-sub">Sortable ledger of contract value, spend, and validity</div></div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table" id="contracts-table">
+              <thead>
+                <tr>
+                  <th data-sort="name">Project</th>
+                  <th data-sort="client">Client</th>
+                  <th data-sort="contractAmount">Contract amount</th>
+                  <th data-sort="actualSpend">Actual spend</th>
+                  <th data-sort="pm">Project manager</th>
+                  <th data-sort="contractEnd">Validity ends</th>
+                  <th data-sort="statusText">Status</th>
+                </tr>
+              </thead>
+              <tbody id="contracts-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TEAM VIEW ===== -->
+      <section class="view" id="view-team">
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>Project managers</h3><div class="panel-sub">Workload and contract value under management</div></div>
+          </div>
+          <div class="team-grid" id="team-grid"></div>
+        </div>
+      </section>
+
+      <!-- ===== REPORTS VIEW ===== -->
+      <section class="view" id="view-reports">
+        <div class="grid-2col">
+          <div class="panel">
+            <div class="panel-head"><div><h3>Contract value by client</h3><div class="panel-sub">Total contracted amount per client</div></div></div>
+            <canvas id="chart-client" height="260"></canvas>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><h3>Budget utilization distribution</h3><div class="panel-sub">Share of projects by utilization band</div></div></div>
+            <canvas id="chart-utilization" height="260"></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Provisional profit / loss</h3><div class="panel-sub">Contract amount vs. actual spend, where reported</div></div></div>
+          <canvas id="chart-pnl" height="220"></canvas>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============ PROJECT MODAL ============ -->
+<div class="modal-overlay" id="project-modal">
+  <div class="modal">
+    <h3 id="modal-title">New project</h3>
+    <form id="project-form">
+      <input type="hidden" id="pf-id">
+      <div class="form-grid">
+        <div class="form-field full">
+          <label>Project name</label>
+          <input type="text" id="pf-name" required placeholder="e.g. UEGCL-Batteries">
+        </div>
+        <div class="form-field full">
+          <label>Client</label>
+          <input type="text" id="pf-client" required placeholder="e.g. Uganda Electricity Generation Company Ltd">
+        </div>
+        <div class="form-field full">
+          <label>Description</label>
+          <textarea id="pf-desc" placeholder="Project scope and description"></textarea>
+        </div>
+        <div class="form-field">
+          <label>Category</label>
+          <select id="pf-category">
+            <option>Power & Electrical</option>
+            <option>Solar & Energy</option>
+            <option>ICT & Security</option>
+            <option>Water & Plumbing</option>
+            <option>Parking Systems</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Currency</label>
+          <select id="pf-currency"><option>UGX</option><option>USD</option><option>GBP</option><option>EUROS</option><option>KSH</option><option>JPY</option></select>
+        </div>
+        <div class="form-field">
+          <label>Contract amount</label>
+          <input type="number" id="pf-contract" placeholder="0" min="0">
+        </div>
+        <div class="form-field">
+          <label>2026 budget</label>
+          <input type="number" id="pf-budget" placeholder="Leave blank if TBD" min="0">
+        </div>
+        <div class="form-field">
+          <label>Actual spend</label>
+          <input type="number" id="pf-actual" placeholder="Leave blank if TBD" min="0">
+        </div>
+        <div class="form-field">
+          <label>Contract end date</label>
+          <input type="date" id="pf-end">
+        </div>
+        <div class="form-field">
+          <label>Project manager</label>
+          <input type="text" id="pf-pm" required placeholder="e.g. Steven">
+        </div>
+        <div class="form-field">
+          <label>Key stakeholders</label>
+          <input type="text" id="pf-stakeholders" placeholder="e.g. Procurement & Finance">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="btn-cancel-modal">Cancel</button>
+        <button type="submit" class="btn-accent" style="margin-left:0;">Save project</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ DELETE CONFIRM MODAL ============ -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal" style="max-width:400px;">
+    <h3>Delete project?</h3>
+    <p style="font-size:13px; color:var(--slate-300); margin-bottom:8px;">This will permanently remove <b id="delete-name"></b> from the portfolio. This can't be undone.</p>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="btn-cancel-delete">Cancel</button>
+      <button class="btn-danger" id="btn-confirm-delete">Delete project</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-wrap"></div>
+
+<script>
+/* =====================================================================
+   SAMANGA PROJECT MANAGEMENT SYSTEM
+   Single-file demo app. Data persists via window.storage (per-user,
+   not shared). Login is a client-side demo gate, not real authentication.
+   ===================================================================== */
+
+/* ---------------- SEED DATA (derived from Samanga's weekly report) --------------- */
+function monthOffset(n){
+  const d = new Date();
+  d.setMonth(d.getMonth()+n);
+  d.setDate(10 + (n*3 % 15));
+  return d.toISOString().slice(0,10);
+}
+const SEED_PROJECTS = [
+  {name:"UCC-Assistive Devices", client:"Uganda Communications Commission", description:"Supply, delivery and installation of ICT and assistive technology equipment for persons with disabilities in Mbale, Masaka, Oyam & Hoima.", category:"ICT & Security", currency:"UGX", contractAmount:995790000, budget:800000000, actualSpend:842877320, pm:"Brian Nangosyah", stakeholders:"Procurement & Finance", contractEnd:monthOffset(2)},
+  {name:"Arena-Parking", client:"Arena", description:"Supply and management of a parking management and access control system.", category:"Parking Systems", currency:"UGX", contractAmount:null, budget:null, actualSpend:17836229, pm:"Twebase Anthony", stakeholders:"Procurement & Finance", contractEnd:monthOffset(-1)},
+  {name:"MEMD", client:"Ministry of Energy and Mineral Development", description:"Design, manufacture, test and supply of materials and equipment under the Small Medium Enterprises programme.", category:"Power & Electrical", currency:"UGX", contractAmount:1501255000, budget:null, actualSpend:null, pm:"Steven", stakeholders:"Procurement & Finance", contractEnd:monthOffset(4)},
+  {name:"UEGCL-Batteries", client:"Uganda Electricity Generation Company Ltd", description:"Supply of batteries and battery chargers for Nalubaale and Kiira Power Stations, plus battery bank replacement for Isimba Hydro Power Plant.", category:"Power & Electrical", currency:"USD", contractAmount:808993, budget:null, actualSpend:null, pm:"Steven", stakeholders:"Procurement & Finance", contractEnd:monthOffset(0)},
+  {name:"UCAA-Pay Station And Spare Parts", client:"Uganda Civil Aviation Authority", description:"Procurement of two auto pay stations and spare parts for the car parking system.", category:"Parking Systems", currency:"UGX", contractAmount:581024192, budget:null, actualSpend:229429000, pm:"Twebase Anthony", stakeholders:"Procurement & Finance", contractEnd:monthOffset(1)},
+  {name:"KCCA-Traffic Signals", client:"Kampala Capital City Authority", description:"Supply of spares and maintenance of traffic signal junctions in Kampala.", category:"ICT & Security", currency:"UGX", contractAmount:858614020, budget:null, actualSpend:null, pm:"Cecilia Mwangi", stakeholders:"Procurement & Finance", contractEnd:monthOffset(5)},
+  {name:"UEGCL-Core And Access N. Switches", client:"Uganda Electricity Generation Company Ltd", description:"Supply and installation of core and access network switches.", category:"ICT & Security", currency:"UGX", contractAmount:689724660, budget:null, actualSpend:671793376, pm:"Dembe Rogers", stakeholders:"Procurement & Finance", contractEnd:monthOffset(-2)},
+  {name:"UEGCL-2Way Radio", client:"Uganda Electricity Generation Company Ltd", description:"Supply and installation of a two-way radio communication system.", category:"ICT & Security", currency:"UGX", contractAmount:718169018, budget:null, actualSpend:336374783, pm:"Dembe Rogers", stakeholders:"Procurement & Finance", contractEnd:monthOffset(3)},
+  {name:"UCAA-Parking Ticket Supplies", client:"Uganda Civil Aviation Authority", description:"Supply of one million thermal branded parking tickets and one thousand paper rolls for the car park system at Entebbe International Airport.", category:"Parking Systems", currency:"UGX", contractAmount:115002800, budget:null, actualSpend:null, pm:"Twebase Anthony", stakeholders:"Procurement & Finance", contractEnd:monthOffset(0)},
+  {name:"URA-Framework Contract", client:"Uganda Revenue Authority", description:"Supply and installation of solar system enhancement items for URA offices, 3-year framework.", category:"Solar & Energy", currency:"UGX", contractAmount:402108947, budget:null, actualSpend:142756606, pm:"Steven", stakeholders:"Procurement & Finance", contractEnd:monthOffset(8)},
+  {name:"URA-Street Solar Lights", client:"Uganda Revenue Authority", description:"Supply and installation of solar lights, 3-year framework.", category:"Solar & Energy", currency:"UGX", contractAmount:412881300, budget:null, actualSpend:35045000, pm:"Cecilia Mwangi", stakeholders:"Procurement & Finance", contractEnd:monthOffset(7)},
+  {name:"UNOC-Intrusion Detection System", client:"Uganda National Oil Company", description:"Supply, delivery and installation of an intrusion detection system for the new block.", category:"ICT & Security", currency:"UGX", contractAmount:296000000, budget:null, actualSpend:null, pm:"Dembe Rogers", stakeholders:"Procurement & Finance", contractEnd:monthOffset(1)},
+  {name:"NWSC-GI Pipes", client:"National Water and Sewerage Corporation", description:"Supply of GI pipes for new connections.", category:"Water & Plumbing", currency:"UGX", contractAmount:2199992000, budget:null, actualSpend:null, pm:"Damian", stakeholders:"Procurement & Finance", contractEnd:monthOffset(6)},
+  {name:"UEGCL-24 Port Switches", client:"Uganda Electricity Generation Company Ltd", description:"Supply, delivery and installation of 24-port switches at NKPS.", category:"ICT & Security", currency:"UGX", contractAmount:56623400, budget:null, actualSpend:35351432, pm:"Rogers", stakeholders:"Procurement & Finance", contractEnd:monthOffset(-1)},
+  {name:"UEDCL-Fuses", client:"Uganda Electricity Distribution Company Ltd", description:"Supply of H.T fuses, J.P.U and cutout fuses under an 18-month framework contract.", category:"Power & Electrical", currency:"UGX", contractAmount:86057400, budget:null, actualSpend:null, pm:"Steven", stakeholders:"Procurement & Finance", contractEnd:monthOffset(2)},
+  {name:"UEDCL-Auto Reclosure-Sunbird", client:"Uganda Electricity Distribution Company Ltd", description:"Supply of auto reclosure circuit breakers for the power extension to Sunbird Cement Factory.", category:"Power & Electrical", currency:"UGX", contractAmount:194700000, budget:null, actualSpend:82580000, pm:"Steven", stakeholders:"Procurement & Finance", contractEnd:monthOffset(0)},
+  {name:"MOWE-Pipes and Fittings", client:"Ministry of Water and Environment", description:"Supply of pipes and fittings for construction of WFP facilities in the Central region.", category:"Water & Plumbing", currency:"UGX", contractAmount:993913169, budget:null, actualSpend:null, pm:"Damian", stakeholders:"Procurement & Finance", contractEnd:monthOffset(5)},
+  {name:"UEDCL-Electrical Accessories", client:"Uganda Electricity Distribution Company Ltd", description:"Supply of electrical accessories for last-mile connections under an 18-month framework contract.", category:"Power & Electrical", currency:"UGX", contractAmount:4396380023, budget:null, actualSpend:1311784429, pm:"Steven", stakeholders:"Procurement & Finance", contractEnd:monthOffset(9)},
+  {name:"UEDCL-Connection Accessories", client:"Uganda Electricity Distribution Company Ltd", description:"Supply of connection material accessories and pole hardware accessories under a one-year framework contract.", category:"Power & Electrical", currency:"UGX", contractAmount:3063578894, budget:null, actualSpend:null, pm:"Steven", stakeholders:"Procurement & Finance", contractEnd:monthOffset(-2)},
+  {name:"MOWE-Steel Water Tanks", client:"Ministry of Water and Environment", description:"Framework for supply and installation of steel tanks to various water supply schemes and sanitation umbrellas.", category:"Water & Plumbing", currency:"UGX", contractAmount:283355440, budget:null, actualSpend:null, pm:"Damian", stakeholders:"Procurement & Finance", contractEnd:monthOffset(3)},
+  {name:"UEDCL-Poles Hardware", client:"Uganda Electricity Distribution Company Ltd", description:"Supply of poles hardware for customer financial schemes.", category:"Power & Electrical", currency:"UGX", contractAmount:373520150, budget:null, actualSpend:null, pm:"Steven", stakeholders:"Procurement & Finance", contractEnd:monthOffset(1)},
+  {name:"Mbale-Street Lighting", client:"Mbale City Council", description:"Supply and replacement of solar lighting parts along Republic Street and Pallisa Road.", category:"Solar & Energy", currency:"UGX", contractAmount:262907422, budget:163000000, actualSpend:103194692, pm:"Cecilia Mwangi", stakeholders:"Procurement & Finance", contractEnd:monthOffset(-1)},
+  {name:"UEGCL-Access Control System", client:"Uganda Electricity Generation Company Ltd", description:"Supply and installation of an access control system and 15KVA UPS for Karuma HPP.", category:"ICT & Security", currency:"UGX", contractAmount:39294000, budget:null, actualSpend:11810858, pm:"Rogers", stakeholders:"Procurement & Finance", contractEnd:monthOffset(4)},
+  {name:"Nakawa Market-Solar", client:"Nakawa Market", description:"Supply and installation of solar security lighting at Nakawa Market.", category:"Solar & Energy", currency:"UGX", contractAmount:119351541, budget:null, actualSpend:35126734, pm:"Cecilia Mwangi", stakeholders:"Procurement & Finance", contractEnd:monthOffset(0)},
+  {name:"UICT-Plumbing", client:"Uganda Institute of Information and Communications Technology", description:"Plumbing services and supply of plumbing consumables.", category:"Water & Plumbing", currency:"UGX", contractAmount:2473796, budget:null, actualSpend:null, pm:"Damian", stakeholders:"Procurement & Finance", contractEnd:monthOffset(2)},
+  {name:"UCAA-Maintenance", client:"Uganda Civil Aviation Authority", description:"Maintenance and support of the carpark system at Entebbe International Airport under a 2-year framework contract.", category:"Parking Systems", currency:"UGX", contractAmount:871502540, budget:null, actualSpend:472857838, pm:"Twebase Anthony", stakeholders:"Procurement & Finance", contractEnd:monthOffset(6)},
+  {name:"Entebbe-Municipal Solar Street Lighting", client:"Entebbe Municipal Council", description:"Supply and installation of solar street lights along various roads in Bugonga Central Ward.", category:"Solar & Energy", currency:"UGX", contractAmount:1349036234, budget:null, actualSpend:471149670, pm:"Cecilia Mwangi", stakeholders:"Procurement & Finance", contractEnd:monthOffset(-2)},
+  {name:"Gulu City-Solar", client:"Gulu City Council", description:"Supply of solar materials, and maintenance and installation of solar street lights.", category:"Solar & Energy", currency:"UGX", contractAmount:null, budget:null, actualSpend:null, pm:"Cecilia Mwangi", stakeholders:"Procurement & Finance", contractEnd:monthOffset(5)},
+  {name:"Storm Water-Majestic", client:"Majestic", description:"Framework contract for provision of site clearance and backfilling of a 20m wide drainage at Mpanga Close, Bugolobi.", category:"Water & Plumbing", currency:"UGX", contractAmount:2179550374, budget:null, actualSpend:1849385000, pm:"Damian", stakeholders:"Procurement & Finance", contractEnd:monthOffset(1)},
+  {name:"UNEB-Firewall", client:"Uganda National Examinations Board", description:"Supply, delivery and installation of next generation firewalls.", category:"ICT & Security", currency:"UGX", contractAmount:319300000, budget:null, actualSpend:239255756, pm:"Rogers", stakeholders:"Procurement & Finance", contractEnd:monthOffset(0)},
+  {name:"UEDCL-Auto Reclosure-33kv", client:"Uganda Electricity Distribution Company Ltd", description:"Supply, installation and commissioning of five 33kV SCADA-ready auto reclosures.", category:"Power & Electrical", currency:"UGX", contractAmount:462560000, budget:null, actualSpend:229567124, pm:"Steven", stakeholders:"Procurement & Finance", contractEnd:monthOffset(4)},
+  {name:"Total Energy-VHF Radios", client:"TotalEnergies", description:"Supply and maintenance of VHF radios.", category:"ICT & Security", currency:"UGX", contractAmount:90223400, budget:null, actualSpend:8013000, pm:"Jovin / Rogers", stakeholders:"Procurement & Finance", contractEnd:monthOffset(-1)},
+  {name:"UNEB-Server", client:"Uganda National Examinations Board", description:"Supply, delivery and installation of servers for processing results.", category:"ICT & Security", currency:"UGX", contractAmount:178400000, budget:null, actualSpend:130036000, pm:"Rogers", stakeholders:"Procurement & Finance", contractEnd:monthOffset(2)},
+  {name:"DDOS Solution", client:"Confidential Client", description:"Supply, installation and configuration of a DDoS mitigation appliance.", category:"ICT & Security", currency:"UGX", contractAmount:728145287, budget:null, actualSpend:464442512, pm:"Rogers", stakeholders:"Procurement & Finance", contractEnd:monthOffset(3)},
+  {name:"CNOOC-Quarterly Maintenance", client:"CNOOC", description:"Quarterly maintenance contract.", category:"ICT & Security", currency:"UGX", contractAmount:64260000, budget:null, actualSpend:null, pm:"Jovin / Rogers", stakeholders:"Procurement & Finance", contractEnd:monthOffset(0)},
+  {name:"CNOOC-Disaster Recovery", client:"CNOOC", description:"Provision of a disaster recovery system at Kingfisher and Overseas Beijing, plus procurement of servers and storage systems.", category:"ICT & Security", currency:"UGX", contractAmount:7902970200, budget:null, actualSpend:null, pm:"Jovin / Rogers", stakeholders:"Procurement & Finance", contractEnd:monthOffset(7)},
+  {name:"UNOC-Alarm System", client:"Uganda National Oil Company", description:"Supply, delivery and installation of an alarm intrusion control system for UNOC head office.", category:"ICT & Security", currency:"UGX", contractAmount:33224080, budget:null, actualSpend:null, pm:"Dembe Rogers", stakeholders:"Procurement & Finance", contractEnd:monthOffset(1)},
+  {name:"UCC-Laboratories", client:"Uganda Communications Commission", description:"Supply, delivery and installation of grid and solar-powered ICT laboratories in 60 secondary schools.", category:"ICT & Security", currency:"UGX", contractAmount:1492979365, budget:null, actualSpend:null, pm:"Rogers", stakeholders:"Procurement & Finance", contractEnd:monthOffset(6)},
+  {name:"China Forestry International-Auto Reclosure", client:"China Forestry International", description:"Supply, delivery, installation and commissioning of a 33kV auto reclosure.", category:"Power & Electrical", currency:"UGX", contractAmount:97350000, budget:68145000, actualSpend:40290000, pm:"Steven", stakeholders:"Procurement & Finance", contractEnd:monthOffset(-2)},
+  {name:"MoWT-Solar Lights", client:"Ministry of Works and Transport", description:"Maintenance of solar-powered streetlighting on national roads for a 3-year period.", category:"Solar & Energy", currency:"UGX", contractAmount:6112990000, budget:null, actualSpend:2368233000, pm:"Cecilia Mwangi", stakeholders:"Procurement & Finance", contractEnd:monthOffset(10)},
+  {name:"UNEB-Backup System", client:"Uganda National Examinations Board", description:"Supply, delivery and installation of solar backup for the Kyambogo server room.", category:"Solar & Energy", currency:"UGX", contractAmount:170617921, budget:141793720, actualSpend:null, pm:"Steven", stakeholders:"Procurement & Finance", contractEnd:monthOffset(2)},
+];
+
+/* ---------------- STATE ---------------- */
+let projects = [];
+let currentView = "dashboard";
+let projectViewMode = "grid";
+let sortState = {key:"contractAmount", dir:"desc"};
+let charts = {};
+
+/* ---------------- HELPERS ---------------- */
+function uid(){ return 'p_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36); }
+function fmtMoney(v, currency){
+  if(v === null || v === undefined || isNaN(v)) return "TBD";
+  const symbol = currency === "USD" ? "$" : "UGX ";
+  return symbol + Math.round(v).toLocaleString('en-US');
+}
+function fmtCompact(v, currency){
+  if(v === null || v === undefined || isNaN(v)) return "TBD";
+  const symbol = currency === "USD" ? "$" : "UGX ";
+  const abs = Math.abs(v);
+  if(abs >= 1e9) return symbol + (v/1e9).toFixed(2) + "B";
+  if(abs >= 1e6) return symbol + (v/1e6).toFixed(1) + "M";
+  if(abs >= 1e3) return symbol + (v/1e3).toFixed(0) + "K";
+  return symbol + v;
+}
+function initials(name){
+  return name.split(/[\s\/]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+}
+function utilization(p){
+  const base = p.budget ?? p.contractAmount;
+  if(base === null || base === undefined || !p.actualSpend) return null;
+  return p.actualSpend / base;
+}
+function statusOf(p){
+  const u = utilization(p);
+  if(u === null) return {text:"TBD", cls:"tbd"};
+  if(u > 1.02) return {text:"Over budget", cls:"over"};
+  return {text:"On track", cls:"on-track"};
+}
+function monthBucket(dateStr){
+  const now = new Date();
+  const d = new Date(dateStr);
+  const nowM = now.getFullYear()*12 + now.getMonth();
+  const dM = d.getFullYear()*12 + d.getMonth();
+  const diff = dM - nowM;
+  if(diff === -1) return "last";
+  if(diff === 0) return "this";
+  if(diff === 1) return "next";
+  return null;
+}
+function fmtDate(dateStr){
+  return new Date(dateStr).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'});
+}
+function toast(msg, type){
+  const wrap = document.getElementById('toast-wrap');
+  const el = document.createElement('div');
+  el.className = 'toast' + (type === 'error' ? ' error' : '');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.style.transition='opacity .3s'; el.style.opacity='0'; setTimeout(()=>el.remove(),300); }, 3200);
+}
+
+/* ---------------- STORAGE ---------------- */
+async function loadProjects(){
+  try{
+    const res = await window.storage.get('samanga:projects', false);
+    if(res && res.value){
+      projects = JSON.parse(res.value);
+      return;
+    }
+  }catch(e){ /* key doesn't exist yet */ }
+  projects = SEED_PROJECTS.map(p => ({id: uid(), createdAt: Date.now(), ...p}));
+  await saveProjects();
+}
+async function saveProjects(){
+  try{
+    await window.storage.set('samanga:projects', JSON.stringify(projects), false);
+  }catch(e){
+    console.error('Storage save failed', e);
+    toast('Could not save changes to storage', 'error');
+  }
+}
+
+/* ---------------- AUTH ---------------- */
+const DEMO_USER = "admin";
+const DEMO_PASS = "samanga2026";
+
+document.getElementById('login-form').addEventListener('submit', function(e){
+  e.preventDefault();
+  const u = document.getElementById('username').value.trim();
+  const p = document.getElementById('password').value.trim();
+  const err = document.getElementById('login-error');
+  if(u === DEMO_USER && p === DEMO_PASS){
+    err.classList.remove('show');
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').classList.add('show');
+    boot();
+  }else{
+    err.classList.add('show');
+    err.classList.remove('show'); void err.offsetWidth; err.classList.add('show');
+  }
+});
+
+/* ---------------- BOOT / RENDER ORCHESTRATION ---------------- */
+async function boot(){
+  await loadProjects();
+  populateFilterOptions();
+  renderAll();
+  updateBrandStats();
+}
+
+function updateBrandStats(){
+  const total = projects.length;
+  const totalValue = projects.reduce((s,p)=> s + (p.currency==='USD' ? (p.contractAmount||0)*3700 : (p.contractAmount||0)), 0);
+  const expiringThis = projects.filter(p=>monthBucket(p.contractEnd)==='this').length;
+  const stats = document.querySelectorAll('#brand-stats b');
+  stats[0].textContent = total;
+  stats[1].textContent = fmtCompact(totalValue,'UGX');
+  stats[2].textContent = expiringThis;
+}
+
+function renderAll(){
+  renderKpis();
+  renderCharts();
+  renderValidityTracker();
+  renderRecentProjects();
+  renderProjectsView();
+  renderContractsTable();
+  renderTeamGrid();
+}
+
+/* ---------------- KPI CARDS ---------------- */
+function renderKpis(){
+  const totalContractUGX = projects.reduce((s,p)=> s + (p.currency==='USD' ? (p.contractAmount||0)*3700 : (p.contractAmount||0)), 0);
+  const totalSpendUGX = projects.reduce((s,p)=> s + (p.currency==='USD' ? (p.actualSpend||0)*3700 : (p.actualSpend||0)), 0);
+  const netPosition = totalContractUGX - totalSpendUGX;
+  const active = projects.length;
+  const overBudget = projects.filter(p=>statusOf(p).cls==='over').length;
+  const expiringThis = projects.filter(p=>monthBucket(p.contractEnd)==='this').length;
+
+  const cards = [
+    {label:"Total contract value", value:fmtCompact(totalContractUGX,'UGX'), accent:"var(--amber-500)", trend:null,
+      icon:'<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'},
+    {label:"Actual spend (2026)", value:fmtCompact(totalSpendUGX,'UGX'), accent:"var(--teal-400)", trend:null,
+      icon:'<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-4 4"/>'},
+    {label:"Net position", value:fmtCompact(netPosition,'UGX'), accent: netPosition>=0 ? "var(--teal-400)" : "var(--red-400)", trend:netPosition>=0?"up":"down",
+      icon:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>'},
+    {label:"Active projects", value:active, accent:"var(--amber-500)", trend:null,
+      icon:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'},
+    {label:"Expiring this month", value:expiringThis, accent: expiringThis>0 ? "var(--red-400)" : "var(--teal-400)", trend: overBudget>0?"down":null,
+      icon:'<path d="M8 2v4M16 2v4M3 9h18"/><rect x="3" y="5" width="18" height="16" rx="2"/>'}
+  ];
+  document.getElementById('kpi-row').innerHTML = cards.map(c => `
+    <div class="kpi-card" style="--kpi-accent:${c.accent}">
+      <div class="kpi-top">
+        <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${c.icon}</svg></div>
+        ${c.trend ? `<div class="kpi-trend ${c.trend}">${c.trend==='up'?'▲':'▼'}</div>` : ''}
+      </div>
+      <div class="kpi-value">${c.value}</div>
+      <div class="kpi-label">${c.label}</div>
+    </div>
+  `).join('');
+}
+
+/* ---------------- CHARTS ---------------- */
+const CHART_COLORS = ['#e8a33d','#3fc9a3','#5b8def','#e2585a','#b48ae8','#f4bc63','#61c2e0','#e88a5b'];
+
+function destroyChart(key){ if(charts[key]){ charts[key].destroy(); delete charts[key]; } }
+
+function renderCharts(){
+  renderBudgetChart();
+  renderCategoryChart();
+  renderClientChart();
+  renderUtilizationChart();
+  renderPnlChart();
+}
+
+function toUGX(p, val){ return p.currency==='USD' ? (val||0)*3700 : (val||0); }
+
+function renderBudgetChart(){
+  const top = [...projects].sort((a,b)=> toUGX(b,b.contractAmount) - toUGX(a,a.contractAmount)).slice(0,8);
+  destroyChart('budget');
+  const ctx = document.getElementById('chart-budget');
+  charts.budget = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels: top.map(p=>p.name.length>16 ? p.name.slice(0,15)+'…' : p.name),
+      datasets:[
+        {label:'Contract amount', data: top.map(p=>toUGX(p,p.contractAmount)), backgroundColor:'#e8a33d', borderRadius:5, maxBarThickness:22},
+        {label:'Actual spend', data: top.map(p=>toUGX(p,p.actualSpend)), backgroundColor:'#3fc9a3', borderRadius:5, maxBarThickness:22}
+      ]
+    },
+    options:{
+      responsive:true,
+      plugins:{legend:{labels:{color:'#9fb3c8', font:{size:11}}}, tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fmtCompact(c.raw,'UGX')}`}}},
+      scales:{
+        x:{ticks:{color:'#7690ab', font:{size:10}}, grid:{color:'#1c3350'}},
+        y:{ticks:{color:'#7690ab', font:{size:10}, callback:v=>fmtCompact(v,'UGX')}, grid:{color:'#1c3350'}}
+      }
+    }
+  });
+}
+
+function renderCategoryChart(){
+  const cats = {};
+  projects.forEach(p=>{ cats[p.category] = (cats[p.category]||0) + toUGX(p,p.contractAmount); });
+  destroyChart('category');
+  const ctx = document.getElementById('chart-category');
+  charts.category = new Chart(ctx, {
+    type:'doughnut',
+    data:{ labels:Object.keys(cats), datasets:[{data:Object.values(cats), backgroundColor:CHART_COLORS, borderColor:'#0a1729', borderWidth:3}] },
+    options:{
+      responsive:true, cutout:'62%',
+      plugins:{legend:{position:'bottom', labels:{color:'#9fb3c8', font:{size:10.5}, boxWidth:10, padding:12}},
+        tooltip:{callbacks:{label:c=>` ${c.label}: ${fmtCompact(c.raw,'UGX')}`}}}
+    }
+  });
+}
+
+function renderClientChart(){
+  const byClient = {};
+  projects.forEach(p=>{ byClient[p.client] = (byClient[p.client]||0) + toUGX(p,p.contractAmount); });
+  const sorted = Object.entries(byClient).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  destroyChart('client');
+  const el = document.getElementById('chart-client');
+  if(!el) return;
+  charts.client = new Chart(el, {
+    type:'bar',
+    data:{ labels: sorted.map(s=>s[0].length>22 ? s[0].slice(0,21)+'…' : s[0]), datasets:[{label:'Contract value', data:sorted.map(s=>s[1]), backgroundColor:'#e8a33d', borderRadius:5}] },
+    options:{
+      indexAxis:'y', responsive:true,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>` ${fmtCompact(c.raw,'UGX')}`}}},
+      scales:{ x:{ticks:{color:'#7690ab', font:{size:10}, callback:v=>fmtCompact(v,'UGX')}, grid:{color:'#1c3350'}}, y:{ticks:{color:'#9fb3c8', font:{size:10.5}}, grid:{display:false}} }
+    }
+  });
+}
+
+function renderUtilizationChart(){
+  const bands = {"Under 50%":0, "50–90%":0, "90–100%":0, "Over budget":0, "TBD":0};
+  projects.forEach(p=>{
+    const u = utilization(p);
+    if(u===null) bands["TBD"]++;
+    else if(u<0.5) bands["Under 50%"]++;
+    else if(u<0.9) bands["50–90%"]++;
+    else if(u<=1.02) bands["90–100%"]++;
+    else bands["Over budget"]++;
+  });
+  destroyChart('utilization');
+  const el = document.getElementById('chart-utilization');
+  if(!el) return;
+  charts.utilization = new Chart(el, {
+    type:'pie',
+    data:{ labels:Object.keys(bands), datasets:[{data:Object.values(bands), backgroundColor:['#3fc9a3','#f4bc63','#e8a33d','#e2585a','#7690ab'], borderColor:'#0a1729', borderWidth:3}] },
+    options:{ plugins:{legend:{position:'bottom', labels:{color:'#9fb3c8', font:{size:10.5}, boxWidth:10, padding:12}}} }
+  });
+}
+
+function renderPnlChart(){
+  const top = [...projects].filter(p=>p.contractAmount!=null && p.actualSpend!=null).sort((a,b)=>toUGX(b,b.contractAmount)-toUGX(a,a.contractAmount)).slice(0,10);
+  destroyChart('pnl');
+  const el = document.getElementById('chart-pnl');
+  if(!el) return;
+  charts.pnl = new Chart(el, {
+    type:'bar',
+    data:{
+      labels: top.map(p=>p.name.length>18?p.name.slice(0,17)+'…':p.name),
+      datasets:[{label:'Provisional position (contract − spend)', data: top.map(p=>toUGX(p,p.contractAmount)-toUGX(p,p.actualSpend)),
+        backgroundColor: top.map(p=> (toUGX(p,p.contractAmount)-toUGX(p,p.actualSpend))>=0 ? '#3fc9a3' : '#e2585a'), borderRadius:5}]
+    },
+    options:{
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>` ${fmtCompact(c.raw,'UGX')}`}}},
+      scales:{ x:{ticks:{color:'#7690ab', font:{size:10}}, grid:{color:'#1c3350'}}, y:{ticks:{color:'#7690ab', font:{size:10}, callback:v=>fmtCompact(v,'UGX')}, grid:{color:'#1c3350'}} }
+    }
+  });
+}
+
+/* ---------------- CONTRACT VALIDITY TRACKER ---------------- */
+function renderValidityTracker(){
+  const buckets = {last:[], this:[], next:[]};
+  projects.forEach(p=>{ const b = monthBucket(p.contractEnd); if(b) buckets[b].push(p); });
+  const render = (id, list) => {
+    const el = document.getElementById(id);
+    if(!list.length){ el.innerHTML = '<div class="validity-empty">No contracts in this window.</div>'; return; }
+    el.innerHTML = list.map(p=>`
+      <div class="validity-item">
+        <div class="vn">${p.name}</div>
+        <div class="vd">${p.pm} · ends ${fmtDate(p.contractEnd)}</div>
+      </div>`).join('');
+  };
+  render('validity-last', buckets.last);
+  render('validity-this', buckets.this);
+  render('validity-next', buckets.next);
+}
+
+/* ---------------- RECENT PROJECTS (dashboard) ---------------- */
+function renderRecentProjects(){
+  const recent = [...projects].sort((a,b)=>b.createdAt-a.createdAt).slice(0,6);
+  const rows = recent.map(p=>{
+    const st = statusOf(p);
+    return `<div class="recent-row">
+      <div class="rn-name">${p.name}<span>${p.client}</span></div>
+      <div class="mono hide-sm">${fmtCompact(p.contractAmount, p.currency)}</div>
+      <div class="mono hide-sm">${fmtCompact(p.actualSpend, p.currency)}</div>
+      <div class="hide-sm">${p.pm}</div>
+      <div><span class="badge ${st.cls}"><span class="bdot"></span>${st.text}</span></div>
+    </div>`;
+  }).join('');
+  document.getElementById('recent-projects').innerHTML = `
+    <div class="recent-row head"><div>Project</div><div class="hide-sm">Contract</div><div class="hide-sm">Actual spend</div><div class="hide-sm">Manager</div><div>Status</div></div>
+    ${rows}`;
+}
+
+/* ---------------- PROJECTS VIEW (grid/list + filters) ---------------- */
+function populateFilterOptions(){
+  const cats = [...new Set(projects.map(p=>p.category))].sort();
+  const pms = [...new Set(projects.map(p=>p.pm))].sort();
+  const catSel = document.getElementById('filter-category');
+  const pmSel = document.getElementById('filter-pm');
+  catSel.innerHTML = '<option value="">All categories</option>' + cats.map(c=>`<option>${c}</option>`).join('');
+  pmSel.innerHTML = '<option value="">All project managers</option>' + pms.map(p=>`<option>${p}</option>`).join('');
+}
+
+function getFilteredProjects(){
+  const q = (document.getElementById('project-search').value||'').toLowerCase();
+  const cat = document.getElementById('filter-category').value;
+  const pm = document.getElementById('filter-pm').value;
+  const status = document.getElementById('filter-status').value;
+  return projects.filter(p=>{
+    if(q && !(p.name.toLowerCase().includes(q) || p.client.toLowerCase().includes(q) || p.pm.toLowerCase().includes(q))) return false;
+    if(cat && p.category !== cat) return false;
+    if(pm && p.pm !== pm) return false;
+    if(status && statusOf(p).cls !== status) return false;
+    return true;
+  });
+}
+
+function gaugeSVG(pct){
+  const r = 24, c = 2*Math.PI*r;
+  const clamped = Math.min(pct ?? 0, 1.15);
+  const offset = c * (1 - Math.min(clamped,1));
+  const color = pct===null ? '#7690ab' : pct>1.02 ? '#e2585a' : pct>0.85 ? '#f4bc63' : '#3fc9a3';
+  return `<div class="gauge">
+    <svg width="58" height="58" viewBox="0 0 58 58">
+      <circle cx="29" cy="29" r="${r}" fill="none" stroke="#1c3350" stroke-width="5"/>
+      <circle cx="29" cy="29" r="${r}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${offset}"/>
+    </svg>
+    <div class="gval" style="color:${color}">${pct===null ? 'TBD' : Math.round(pct*100)+'%'}</div>
+  </div>`;
+}
+
+function renderProjectsView(){
+  const list = getFilteredProjects();
+  document.getElementById('projects-empty').style.display = list.length ? 'none' : 'block';
+
+  document.getElementById('projects-grid').innerHTML = list.map(p=>{
+    const u = utilization(p);
+    return `<div class="project-card">
+      <div class="pc-top">
+        <div>
+          <div class="pc-cat">${p.category}</div>
+          <div class="pc-name">${p.name}</div>
+          <div class="pc-client">${p.client}</div>
+        </div>
+      </div>
+      <div class="pc-desc">${p.description || ''}</div>
+      <div class="pc-gauge-wrap">
+        ${gaugeSVG(u)}
+        <div class="pc-figs">
+          <div class="pc-fig-row"><span class="l">Contract</span><span class="v">${fmtCompact(p.contractAmount,p.currency)}</span></div>
+          <div class="pc-fig-row"><span class="l">Budget</span><span class="v">${fmtCompact(p.budget,p.currency)}</span></div>
+          <div class="pc-fig-row"><span class="l">Actual spend</span><span class="v">${fmtCompact(p.actualSpend,p.currency)}</span></div>
+        </div>
+      </div>
+      <div class="pc-foot">
+        <div class="pc-pm"><span class="av">${initials(p.pm)}</span>${p.pm}</div>
+        <div class="pc-actions">
+          <button data-edit="${p.id}" title="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+          <button data-delete="${p.id}" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg></button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('projects-list').innerHTML = `
+    <div class="list-row head"><div>Project</div><div>Category</div><div>Contract</div><div>Actual spend</div><div>Manager</div><div>Status</div></div>
+    ` + list.map(p=>{
+      const st = statusOf(p);
+      return `<div class="list-row">
+        <div><b>${p.name}</b><br><span style="color:var(--slate-400); font-size:11px;">${p.client}</span></div>
+        <div>${p.category}</div>
+        <div class="mono">${fmtCompact(p.contractAmount,p.currency)}</div>
+        <div class="mono">${fmtCompact(p.actualSpend,p.currency)}</div>
+        <div>${p.pm}</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <span class="badge ${st.cls}"><span class="bdot"></span>${st.text}</span>
+          <span class="pc-actions" style="display:flex; gap:4px;">
+            <button data-edit="${p.id}" style="width:24px;height:24px;background:var(--navy-800);border:1px solid var(--line);border-radius:6px;color:var(--slate-400);"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+            <button data-delete="${p.id}" style="width:24px;height:24px;background:var(--navy-800);border:1px solid var(--line);border-radius:6px;color:var(--slate-400);"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg></button>
+          </span>
+        </div>
+      </div>`;
+    }).join('');
+
+  document.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click', ()=>openProjectModal(b.dataset.edit)));
+  document.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click', ()=>openDeleteModal(b.dataset.delete)));
+}
+
+/* ---------------- CONTRACTS TABLE ---------------- */
+function renderContractsTable(){
+  let list = [...projects];
+  list = list.map(p=>({...p, statusText: statusOf(p).text}));
+  list.sort((a,b)=>{
+    let av = a[sortState.key], bv = b[sortState.key];
+    if(av === null || av === undefined) av = -Infinity;
+    if(bv === null || bv === undefined) bv = -Infinity;
+    if(typeof av === 'string') return sortState.dir==='asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+    return sortState.dir==='asc' ? av-bv : bv-av;
+  });
+  document.getElementById('contracts-tbody').innerHTML = list.map(p=>{
+    const st = statusOf(p);
+    return `<tr>
+      <td><b>${p.name}</b></td>
+      <td>${p.client}</td>
+      <td class="mono">${fmtMoney(p.contractAmount,p.currency)}</td>
+      <td class="mono">${fmtMoney(p.actualSpend,p.currency)}</td>
+      <td>${p.pm}</td>
+      <td class="mono">${fmtDate(p.contractEnd)}</td>
+      <td><span class="badge ${st.cls}"><span class="bdot"></span>${st.text}</span></td>
+    </tr>`;
+  }).join('');
+}
+document.querySelectorAll('#contracts-table th[data-sort]').forEach(th=>{
+  th.addEventListener('click', ()=>{
+    const key = th.dataset.sort;
+    if(sortState.key === key) sortState.dir = sortState.dir==='asc'?'desc':'asc';
+    else { sortState.key = key; sortState.dir = 'desc'; }
+    renderContractsTable();
+  });
+});
+
+/* ---------------- TEAM VIEW ---------------- */
+function renderTeamGrid(){
+  const byPm = {};
+  projects.forEach(p=>{
+    if(!byPm[p.pm]) byPm[p.pm] = {count:0, value:0, spend:0};
+    byPm[p.pm].count++;
+    byPm[p.pm].value += toUGX(p,p.contractAmount);
+    byPm[p.pm].spend += toUGX(p,p.actualSpend);
+  });
+  document.getElementById('team-grid').innerHTML = Object.entries(byPm).map(([name,d])=>`
+    <div class="team-card">
+      <div class="av-big">${initials(name)}</div>
+      <b>${name}</b>
+      <div class="role">Project Manager</div>
+      <div class="team-stat-row">
+        <div><b>${d.count}</b><span>Projects</span></div>
+        <div><b>${fmtCompact(d.value,'UGX')}</b><span>Managed</span></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ---------------- MODALS: ADD/EDIT/DELETE PROJECT ---------------- */
+let deleteTargetId = null;
+
+function openProjectModal(id){
+  const modal = document.getElementById('project-modal');
+  document.getElementById('project-form').reset();
+  if(id){
+    const p = projects.find(x=>x.id===id);
+    document.getElementById('modal-title').textContent = 'Edit project';
+    document.getElementById('pf-id').value = p.id;
+    document.getElementById('pf-name').value = p.name;
+    document.getElementById('pf-client').value = p.client;
+    document.getElementById('pf-desc').value = p.description||'';
+    document.getElementById('pf-category').value = p.category;
+    document.getElementById('pf-currency').value = p.currency;
+    document.getElementById('pf-contract').value = p.contractAmount ?? '';
+    document.getElementById('pf-budget').value = p.budget ?? '';
+    document.getElementById('pf-actual').value = p.actualSpend ?? '';
+    document.getElementById('pf-end').value = p.contractEnd || '';
+    document.getElementById('pf-pm').value = p.pm;
+    document.getElementById('pf-stakeholders').value = p.stakeholders||'';
+  }else{
+    document.getElementById('modal-title').textContent = 'New project';
+    document.getElementById('pf-id').value = '';
+  }
+  modal.classList.add('show');
+}
+function closeProjectModal(){ document.getElementById('project-modal').classList.remove('show'); }
+
+document.getElementById('btn-new-project').addEventListener('click', ()=>openProjectModal(null));
+document.getElementById('btn-cancel-modal').addEventListener('click', closeProjectModal);
+document.getElementById('project-modal').addEventListener('click', e=>{ if(e.target.id==='project-modal') closeProjectModal(); });
+
+document.getElementById('project-form').addEventListener('submit', async function(e){
+  e.preventDefault();
+  const id = document.getElementById('pf-id').value;
+  const data = {
+    name: document.getElementById('pf-name').value.trim(),
+    client: document.getElementById('pf-client').value.trim(),
+    description: document.getElementById('pf-desc').value.trim(),
+    category: document.getElementById('pf-category').value,
+    currency: document.getElementById('pf-currency').value,
+    contractAmount: document.getElementById('pf-contract').value ? Number(document.getElementById('pf-contract').value) : null,
+    budget: document.getElementById('pf-budget').value ? Number(document.getElementById('pf-budget').value) : null,
+    actualSpend: document.getElementById('pf-actual').value ? Number(document.getElementById('pf-actual').value) : null,
+    contractEnd: document.getElementById('pf-end').value || monthOffset(3),
+    pm: document.getElementById('pf-pm').value.trim(),
+    stakeholders: document.getElementById('pf-stakeholders').value.trim(),
+  };
+  if(id){
+    const idx = projects.findIndex(x=>x.id===id);
+    projects[idx] = {...projects[idx], ...data};
+    toast('Project updated');
+  }else{
+    projects.push({id: uid(), createdAt: Date.now(), ...data});
+    toast('Project created');
+  }
+  await saveProjects();
+  populateFilterOptions();
+  renderAll();
+  updateBrandStats();
+  closeProjectModal();
+});
+
+function openDeleteModal(id){
+  deleteTargetId = id;
+  const p = projects.find(x=>x.id===id);
+  document.getElementById('delete-name').textContent = p ? p.name : '';
+  document.getElementById('delete-modal').classList.add('show');
+}
+document.getElementById('btn-cancel-delete').addEventListener('click', ()=>{ document.getElementById('delete-modal').classList.remove('show'); deleteTargetId=null; });
+document.getElementById('delete-modal').addEventListener('click', e=>{ if(e.target.id==='delete-modal'){ e.currentTarget.classList.remove('show'); deleteTargetId=null; } });
+document.getElementById('btn-confirm-delete').addEventListener('click', async ()=>{
+  projects = projects.filter(p=>p.id !== deleteTargetId);
+  await saveProjects();
+  document.getElementById('delete-modal').classList.remove('show');
+  populateFilterOptions();
+  renderAll();
+  updateBrandStats();
+  toast('Project deleted');
+  deleteTargetId = null;
+});
+
+/* ---------------- FILTERS / SEARCH LISTENERS ---------------- */
+/* Note: the search box only needs 'input' — binding 'change' too would rebuild
+   the grid on blur, which can detach a button out from under an in-progress click. */
+document.getElementById('project-search').addEventListener('input', renderProjectsView);
+['filter-category','filter-pm','filter-status'].forEach(id=>{
+  document.getElementById(id).addEventListener('change', renderProjectsView);
+});
+document.getElementById('global-search').addEventListener('input', function(){
+  if(this.value.trim()){
+    switchView('projects');
+    document.getElementById('project-search').value = this.value;
+    renderProjectsView();
+  }
+});
+
+document.getElementById('toggle-grid').addEventListener('click', ()=>{
+  projectViewMode='grid';
+  document.getElementById('toggle-grid').classList.add('active');
+  document.getElementById('toggle-list').classList.remove('active');
+  document.getElementById('projects-grid').style.display='grid';
+  document.getElementById('projects-list').style.display='none';
+});
+document.getElementById('toggle-list').addEventListener('click', ()=>{
+  projectViewMode='list';
+  document.getElementById('toggle-list').classList.add('active');
+  document.getElementById('toggle-grid').classList.remove('active');
+  document.getElementById('projects-grid').style.display='none';
+  document.getElementById('projects-list').style.display='flex';
+});
+
+/* ---------------- NAVIGATION ---------------- */
+const VIEW_META = {
+  dashboard: {title:'Dashboard', sub:'Weekly consolidated project overview'},
+  projects: {title:'Projects', sub:'Full portfolio · search, filter, and manage'},
+  contracts: {title:'Contracts', sub:'Contract value, spend, and validity ledger'},
+  team: {title:'Team', sub:'Project managers and portfolio workload'},
+  reports: {title:'Reports', sub:'Cross-portfolio analytics'},
+};
+function switchView(view){
+  currentView = view;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.view===view));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id==='view-'+view));
+  document.getElementById('page-title').textContent = VIEW_META[view].title;
+  document.getElementById('page-sub').textContent = VIEW_META[view].sub;
+  if(view === 'reports'){ renderClientChart(); renderUtilizationChart(); renderPnlChart(); }
+}
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click', e=>{ e.preventDefault(); switchView(item.dataset.view); });
+});
+document.querySelectorAll('[data-goto]').forEach(el=>{
+  el.addEventListener('click', e=>{ e.preventDefault(); switchView(el.dataset.goto); });
+});
+
+document.getElementById('collapse-btn').addEventListener('click', ()=>{
+  document.getElementById('sidebar').classList.toggle('collapsed');
+});
+
+document.getElementById('notif-dot').parentElement.addEventListener('click', ()=>{
+  const expiring = projects.filter(p=>['last','this'].includes(monthBucket(p.contractEnd)));
+  if(expiring.length){
+    toast(`${expiring.length} contract(s) need attention this cycle`);
+  }else{
+    toast('No urgent contract alerts right now');
+  }
+});
+</script>
+
+</body>
+</html>
